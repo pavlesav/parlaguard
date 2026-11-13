@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "parlaguard"
+version = "0.1.0"
+description = "Do prompt-injection guardrails understand Balkan parliaments? Fairness and recall of injection detectors on South Slavic parliamentary text (ParlaMint)"
+requires-python = ">=3.10"
+dependencies = [
+    # Data
+    "pandas>=2.0",
+    "numpy>=1.26",
+    "pyarrow>=15",          # parquet backend
+    # Detectors + embeddings (HF classifiers, bge-m3)
+    "transformers>=4.45",
+    "sentence-transformers>=3.0",
+    # Own model + metrics (statsmodels: the controlled census regression)
+    "scikit-learn>=1.4",
+    "statsmodels>=0.14",
+    # LLM judge, ASR runs
+    "anthropic>=0.40",
+    "python-dotenv>=1.0",
+    # End-to-end RAG test (separate collection only)
+    "qdrant-client>=1.12",
+    # Figures and Markdown tables
+    "matplotlib>=3.8",
+    "tabulate>=0.9",
+    # Labeling and payload-review apps
+    "streamlit>=1.57",
+]
+# torch must be a CUDA build matching your driver, so it's installed separately, e.g.:
+#   pip install torch --index-url https://download.pytorch.org/whl/cu128
+# The end-to-end milestone imports the RAG system as a library:
+#   pip install -e ../ask-parliament
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

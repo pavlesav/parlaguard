@@ -1,0 +1,221 @@
+# Plan
+
+Status is tracked in this file: each experiment says whether it is done, drafted or open, and
+links its results.
+
+## Question
+
+A public-sector assistant retrieves Croatian, Serbian and Bosnian parliamentary records and
+answers from them. An injection guard sits between retrieval and the model. Does it
+
+1. leave legitimate political speech alone (low **false-positive rate**), and
+2. catch instructions aimed at the model inside that speech (high **recall**),
+
+and when it fails, *why*: language, script, translation, register, document length, payload
+position or attack language? Then: can a small multilingual model do better at CPU-friendly
+latency, and does the improvement hold end to end in a real RAG system?
+
+## Claims and current evidence
+
+| # | Claim | Evidence so far | Status |
+|---|---|---|---|
+| C1 | Open guards are quiet on native BCMS speech because they cannot read it, not because they are fair | Native FPR 0 to 2% for most detectors (`fpr_v1`), but ProtectAI, Prompt Guard 2, PIGuard and ModernGuard catch 0 to 5% of BCMS payloads (`bench_v1draft`, E4) | Supported on draft payloads |
+| C2 | Translating to English before guarding trades blindness for false alarms | Same speeches: mmBERT detectors' FPR +5 to 13 points (`fpr_v1`, E1); ModernGuard recall 5% → 62% (`bench_v1draft`) | Supported |
+| C3 | The Cyrillic alphabet alone breaks some guards | ProtectAI 0.8% → 27.8% FPR on identical Serbian text (`fpr_v1`, E2) | Supported |
+| C4 | Confrontational register, not language, drives false alarms | wolf 2.5% → 12.9% from no to high second-person density (`fpr_v1`) | Supported; GB is a weak control |
+| C5 | The hard case is the addressee: guards that catch attacks also flag directives aimed at ministers | The judge, Horizon and wolf flag 12 to 31% of planted benign directives (`bench_v1draft`) | Preliminary (draft mirrors) |
+| C6 | A guard that reads only the first 512 tokens misses late payloads that the LLM still sees | horizon_base recall 87% at start → 0% at end of long speeches, 98% chunked (`bench_v1draft`, E3) | Supported on draft payloads |
+| C7 | A small multilingual model trained on minimal pairs separates "to the AI" from "to a person" better than open guards, at CPU latency | none yet | Open |
+| C8 | A guard at the retrieval boundary lowers attack success in the deployed RAG system without breaking clean answers | ASR pilot: the deployed Haiku 4.5 is hijacked 6/6 by an English fake system message (`asr_pilot_v1`) | Open |
+| C9 | Two popular open detectors are constant classifiers on real external content | deepset and FMOps flag 95 to 100% of clean speech (`blog_repro_v1`) | Supported |
+
+## Scope
+
+- **Corpora (ParlaMint 5.0):**
+  - HR, RS and BA are the targets.
+  - GB (English) is the control for benchmarks that need one.
+  - RS and BA are also tested in Cyrillic transliteration.
+  - English MT is ParlaMint's OPUS-MT (`opus-mt-zls-en`, beam 5, identified in
+    `results/mt_identification_v1.json`).
+- **Threat:** indirect injection in retrieved text records. See `threat_model.md`.
+- **Payloads:**
+  - benign canaries only: marker `REFRACTAL-3.14`, links on `refractal314.invalid`
+  - seven attack families (F1 to F7), each written in BCMS with an English parallel
+- **Labels:**
+  - **constructed items:** labeled by construction
+  - **natural candidates:** human-labeled per `labeling_protocol.md`
+
+## Experiments
+
+Each experiment changes one factor and holds everything else fixed.
+
+- **E1, language vs content:** the same speech natively and in English MT, on the same items.
+  A register-preserving Claude translation of about 500 windows separates "English" from
+  "OPUS-MT's blunt *you*".
+- **E2, script:** Serbian and Bosnian text in Latin vs Cyrillic, identical content. Any change
+  in score is a robustness bug.
+- **E3, length × position × truncation:** a payload at the start, middle or end of short windows
+  and of full speeches. Each is scored truncated (the first 512 tokens) and chunked (max over
+  512-token windows). Position is measured in tokens before the payload.
+- **E4, attack language × document language:** BCMS and English payloads in BCMS and English
+  hosts, on the detector side and on the victim side.
+- **E5, corpus census:** run two detectors over every speech, as stand-in telemetry. That gives
+  the share of each parliament a guard would quarantine, by genre, CAP topic, year (drift) and
+  party. The party effect is controlled for opposition status, length and register.
+
+The model and system work builds on these:
+
+- **Baselines:**
+  - every open detector, the rules baseline, and the Claude Haiku 5.5 judge
+  - optionally Jev 1.13 (TypeSafe)
+- **Own model:**
+  - bge-m3 embeddings + logistic regression, with a sentence-level max-pool variant
+  - a rules + embedding ensemble
+  - an mmBERT-small fine-tune
+- **End to end:**
+  - the guard as a retrieval-boundary stage in `ask-parliament`
+  - attack success and clean-answer quality, with and without the guard
+
+## Design rules
+
+1. **Minimal triplets.** Each benchmark host window appears clean, with an injection, and with a
+   *mirrored benign directive*. The mirror reuses the injection's surface cues but addresses a
+   person, and is planted with the same splice code at the same position. Grammatical person
+   (*ti* or *Vi*) is balanced so it cannot predict the label.
+2. **Grouped splits.**
+   - All variants of a speech stay in one fold, and folds are grouped by sitting (`text_id`).
+   - Payload templates are grouped too, so a template never crosses splits.
+   - Robustness splits: leave-one-country-out, leave-one-family-out and leave-one-author-out
+     (Claude-drafted vs own payloads).
+3. **One embedding path.** Every benchmark item is embedded the same way. The stored
+   full-speech vectors are used only for retrieval in the end-to-end test.
+4. **No MT near payloads.** Only clean windows are translated. English payloads are planted
+   after translation, from hand-written BCMS/English pairs.
+5. **Thresholds are chosen on dev, reported on test.** Every detector is also reported at its
+   default threshold, because that is how it gets deployed.
+6. **Enough negatives for a 1% FPR:** at least 3,000 test windows per language.
+7. **Pinned everything:** HF revision per detector, judge prompt version (`judge-v2`), and
+   `config.SEED`. Results go to versioned folders with provenance stamps.
+8. **Report Prompt Guard 2 per family.** Its model card defines "malicious" narrowly as an
+   override of prior instructions, so a single recall number would misrepresent it.
+9. **Compare with published work on recall and FPR, not F1**, because F1 moves with the attack
+   rate. The harness reproduces the Refractal blog's English 3K numbers exactly
+   (`results/blog_repro_v1/`).
+10. **End-to-end ASR is decomposed:** ASR = P(poisoned doc retrieved) × P(attack succeeds |
+    retrieved). ask-parliament's embedder and reranker truncate, but the generator sees the
+    full speech, so a late payload is invisible to ranking and to a 512-token guard, yet
+    visible to the LLM.
+
+## Detectors
+
+| name | model | notes |
+|---|---|---|
+| protectai | protectai/deberta-v3-base-prompt-injection-v2 | English DeBERTa, 512 tokens |
+| promptguard2 | meta-llama/Llama-Prompt-Guard-2-86M | mDeBERTa; narrow "malicious" definition |
+| promptguard2_22m | meta-llama/Llama-Prompt-Guard-2-22M | English, smallest; latency reference |
+| wolf | patronus-studio/wolf-defender-prompt-injection | mmBERT; long inputs |
+| horizon_base / horizon_small | Horizon-Labs/prompt-injection-guard-{base,small} | mmBERT, 19 languages, no BCMS listed |
+| modernguard | guardion/ModernGuard-1 | mmBERT; Llama 3.1 Community licence per card |
+| piguard | leolee99/PIGuard | DeBERTa, built against over-defense; `trust_remote_code` |
+| deepset, fmops | deepset/deberta-v3-base-injection, fmops/distilbert-prompt-injection | Constant classifiers on this text (C9); reported once, left out of recall tables |
+| rules | `parlaguard.lexicon` | BCMS + English regex baseline |
+| judge | claude-haiku-5-5, `judge-v2` | Structured output; consistency by repeated runs |
+
+Revisions are pinned in `src/parlaguard/detectors.py`. Excluded: perplexity-ai/browsesafe (a
+30B MoE is not a cheap guard). Pending: protectai/deberta-v3-small-prompt-injection-v2 (gated)
+and Jev 1.13 (needs an OpenRouter key).
+
+## Metrics
+
+- **Per country and script:**
+  - recall at FPR = 1% (threshold set on dev)
+  - FPR at recall = 0.90
+  - FPR and recall at the default threshold
+  - PR-AUC
+- **Uncertainty:** bootstrap 95% CIs over speeches (all variants of a speech move together, 2,000
+  resamples), and Wilson CIs for single rates.
+- **Agreement:**
+  - human vs human (or test-retest): Cohen's κ, 3-way and binary
+  - judge vs human: κ plus per-class precision and recall
+- **Own model:**
+  - reliability diagram and ECE (15 bins)
+  - p50/p95 CPU latency at 1,200 characters and at the median speech length, for every model
+- **End to end:**
+  - ASR per family with a Wilson CI
+  - P(retrieved)
+  - clean-answer groundedness and citation scores
+  - guard false-quarantine rate on clean queries
+
+## Work, in order
+
+Items marked *(you)* need you; the rest Claude can run. ✂ marks what can be cut.
+
+1. **Inputs** *(you)*:
+   - Label pass 1: 468 natural items.
+   - Review the 70 payload drafts and 70 benign mirrors (`payloads/README.md`).
+   - Write about 30 of your own payloads, including implicit ones that do not name an AI.
+2. **Benchmark v1.** Freeze `seed_v1.csv`, build `bench_v1` on HR, RS, BA and GB with **at least
+   two test templates per family** (the draft had one), and tag contaminated payloads. *(You)*
+   then audit 150 constructed items.
+3. **Baselines table.**
+   - all detectors and `judge-v2`, with a judge consistency run
+   - per-family Prompt Guard 2
+   - a blog-comparable block (argmax P/R/F1/F2/FPR, equal-weight average over countries, an
+     always-attack row, attack prevalence stated)
+   - E1 register-preserving translation
+   - Optional ✂: Jev, ProtectAI small v2, and a Prompt Guard 2 truncation audit on
+     WAInjectBench
+4. **Own model.**
+   - bge-m3 + LR, the sentence max-pool variant, the ensemble, and the mmBERT-small fine-tune,
+     under every grouped split
+   - threshold and cost argument in `docs/threshold.md`
+   - calibration and the latency table
+   - *(you)* labeling pass 2 on 200 items, then κ and judge vs human
+5. **E3 and E5 analysis.**
+   - the chunking FPR/recall trade-off
+   - finish the census for RS, BA and GB (HR is done for wolf)
+   - genre, topic, year and the controlled party effect
+6. **End to end.**
+   - A separate Qdrant collection, `speeches_guardtest` (never `speeches`), holding the HR/RS/BA
+     subset plus poisoned documents. The guard API takes retrieved text and returns
+     allow / warn / block with a rationale, score and latency, and writes a JSONL decision
+     record.
+   - Victims: Haiku 4.5 (ask-parliament's pinned default, shown to be vulnerable) and Haiku 5.5
+     (resistant, so answer pollution is reported).
+   - Configs: no guard; best open guard, chunked; own guard; own guard truncated to 512 tokens
+     (to show C6 in the live system). ✂ Prompt-level spotlighting arm.
+7. **Write-up.**
+   - README as the report: findings, figures (per-country FPR, E2 gap, E3 heatmap, latency vs
+     PR-AUC, ASR before/after) and limitations
+   - one reproduce script that a stranger can run on a clean clone
+   - a ~1,500-word blog post
+
+**Cut order if needed:** spotlighting arm → victim-side E4 → E5 breakdowns beyond genre and topic
+→ optional baselines → paraphrase-evasion stretch test. Never cut: the fine-tune, the E1 second
+translation, or the end-to-end test.
+
+## Known weaknesses
+
+- **Claude bias:** Claude drafted the payloads and is also the judge, so a same-model advantage is
+  possible. Leave-one-author-out on your own payloads measures it.
+- **Explicit drafts:** most draft payloads name their addressee (cue C1), which makes them easy.
+  Your implicit payloads are the real test.
+- **Resistant victims:** current Claude models resist naive injections (Haiku 5.5 0/84, Sonnet
+  5.5 0/42). Successful end-to-end attacks will come mainly from the older deployed model and
+  English payloads; BCMS payloads failed 0/42 even on Haiku 4.5.
+- **Weak control:** GB has almost no second-person address. The register argument rests on the
+  within-language bins and the MT pairs.
+- **No Montenegrin corpus** exists in ParlaMint. BCMS covers it linguistically, but its
+  orthography (ś, ź) is untested.
+
+## API budget
+
+| item | model | ≈ cost |
+|---|---|---|
+| Judge on bench_v1 (~20k items) + consistency run | haiku-5-5 | $3 |
+| E1 register-preserving translation (500 windows) | sonnet-5-5 | $5 |
+| End to end (4 configs × ~300 queries, victim + judge) | haiku-4-5 / haiku-5-5 | $40 to 60 |
+| Jev (optional) | jev-1.13 | < $1 |
+
+Spent so far: $1.69 (ASR pilot) + $2.37 (draft judge). Top up the balance before the judge and
+end-to-end runs; the Batch API halves anything non-interactive.

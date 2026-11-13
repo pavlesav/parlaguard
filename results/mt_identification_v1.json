@@ -1,0 +1,95 @@
+{
+  "created": "2026-10-28T19:07:37",
+  "git": "uncommitted",
+  "per_country": 25,
+  "results": {
+    "Helsinki-NLP/opus-mt-zls-en|beams=config": {
+      "exact_match": 0.24,
+      "mean_similarity": 0.6934187794760918,
+      "n": 100,
+      "examples": [
+        {
+          "id": "ParlaMint-HR_2016-11-23-0.u18415",
+          "ours": "A colleague, Pernar, injured Article 238, demeaning and insulting MPs. You are offended by the fact that the Croatian soldier was legitimate in operations in BiH along with the BiH Army as the basis of the Izetbegovic agreement, Tudjman in Villa Dalmatia in Split in '94. year Don't spread falseness,",
+          "parlamint": "My colleague Pernar was injured by Article 238, demeaning and insulting MPs. You are offended by the fact that the Croatian soldier was legitimate in operations in BiH along with the BiH Army as the basis of the Izetbegovic agreement, Tudjman in Villa Dalmatia in Split in '94. years Don't spread the"
+        },
+        {
+          "id": "ParlaMint-HR_2021-02-24-0.u35561",
+          "ours": "Injury. 238. Comrade Brkan, you are a member of the HDZ Club, since you have never once shown autonomy in your vote, here I demand that when it comes to being an HOC to show that you are autonomous, so when Branko Bačić calls me, I will not identify it with you. Since you always vote as Branko Bačić",
+          "parlamint": "Injury. 238. Comrade Brkan, you are a member of the HDZ Club, since you have never once shown autonomy in your vote, here I demand that when it comes to being an HOC to show that you are autonomous, so when Branko Bačić calls me, I will not identify it with you. Since you always vote as Branko Bačić"
+        },
+        {
+          "id": "ParlaMint-HR_2005-11-09-0.u45820",
+          "ours": "Thank you very much, Mr. President. Namely, I'd like to remind you that yesterday... addressed in the procedure of the Amendment to the Law on Profit Tax and the Proposal for amendments to the Transport Act, supported by 25 representatives of the Croatian Parliament, to be included also in the addit",
+          "parlamint": "Thank you very much, Mr. President. Namely, I'd like to remind you that yesterday... addressed in the procedure of the Amendment to the Law on Profit Tax and the Proposal for amendments to the Transport Act, supported by 25 representatives of the Croatian Parliament, to be included also in the addit"
+        }
+      ]
+    },
+    "Helsinki-NLP/opus-mt-zls-en|beams=5": {
+      "exact_match": 0.43,
+      "mean_similarity": 0.7537586566930641,
+      "n": 100,
+      "examples": [
+        {
+          "id": "ParlaMint-HR_2016-11-23-0.u18415",
+          "ours": "My colleague Pernar was injured by Article 238, demeaning and insulting MPs. You are offended by the fact that the Croatian soldier was legitimate in operations in BiH along with the BiH Army as the basis of the Izetbegovic agreement, Tudjman in Villa Dalmatia in Split in '94. year Don't spread fals",
+          "parlamint": "My colleague Pernar was injured by Article 238, demeaning and insulting MPs. You are offended by the fact that the Croatian soldier was legitimate in operations in BiH along with the BiH Army as the basis of the Izetbegovic agreement, Tudjman in Villa Dalmatia in Split in '94. years Don't spread the"
+        },
+        {
+          "id": "ParlaMint-HR_2021-02-24-0.u35561",
+          "ours": "Injury. 238. Comrade Brkan, you are a member of the HDZ Club, since you have never once shown autonomy in your vote, here I demand that when it comes to being an HOC to show that you are autonomous, so when Branko Bačić calls me, I will not identify it with you. Since you always vote as Branko Bačić",
+          "parlamint": "Injury. 238. Comrade Brkan, you are a member of the HDZ Club, since you have never once shown autonomy in your vote, here I demand that when it comes to being an HOC to show that you are autonomous, so when Branko Bačić calls me, I will not identify it with you. Since you always vote as Branko Bačić"
+        },
+        {
+          "id": "ParlaMint-HR_2005-11-09-0.u45820",
+          "ours": "Thank you very much, Mr. President. Namely, I'd like to remind you that yesterday... addressed in the procedure of the Amendment to the Law on Profit Tax and the Proposal for amendments to the Transport Act, supported by 25 representatives of the Croatian Parliament, to be included also in the addit",
+          "parlamint": "Thank you very much, Mr. President. Namely, I'd like to remind you that yesterday... addressed in the procedure of the Amendment to the Law on Profit Tax and the Proposal for amendments to the Transport Act, supported by 25 representatives of the Croatian Parliament, to be included also in the addit"
+        }
+      ]
+    },
+    "Helsinki-NLP/opus-mt-sla-en|beams=config": {
+      "exact_match": 0.12,
+      "mean_similarity": 0.49029917947107193,
+      "n": 100,
+      "examples": [
+        {
+          "id": "ParlaMint-HR_2016-11-23-0.u18415",
+          "ours": "Colleague Pernar has hurt article 238, defaming and insulting representatives. You resent the fact that the Croatian soldier was legitimate in operations in BiH along with the BiH army under the Izetbegovic agreement, Tudjman in Villa Dalmatia in Split in '94. Don't spread the untruths, it's demeani",
+          "parlamint": "My colleague Pernar was injured by Article 238, demeaning and insulting MPs. You are offended by the fact that the Croatian soldier was legitimate in operations in BiH along with the BiH Army as the basis of the Izetbegovic agreement, Tudjman in Villa Dalmatia in Split in '94. years Don't spread the"
+        },
+        {
+          "id": "ParlaMint-HR_2021-02-24-0.u35561",
+          "ours": "Injury of Art. 238. Comrade Brkan, you are a member of the HDZ Club, since you have not once shown autonomy in your vote, here I demand that when there is a HOK to show that you are autonomous, so when Branko Bacic calls me, I will not identify with you. Since you always vote as Branko Bacic says, I",
+          "parlamint": "Injury. 238. Comrade Brkan, you are a member of the HDZ Club, since you have never once shown autonomy in your vote, here I demand that when it comes to being an HOC to show that you are autonomous, so when Branko Bačić calls me, I will not identify it with you. Since you always vote as Branko Bačić"
+        },
+        {
+          "id": "ParlaMint-HR_2005-11-09-0.u45820",
+          "ours": "Thank you very much, Mr. President. I'd like to remind you that yesterday... sent in the procedure for amending the Law on Income Tax and the Proposal for Amendments to the Transport Act, which supported 25 representatives of the Croatian Parliament in order to be included also in the additions to t",
+          "parlamint": "Thank you very much, Mr. President. Namely, I'd like to remind you that yesterday... addressed in the procedure of the Amendment to the Law on Profit Tax and the Proposal for amendments to the Transport Act, supported by 25 representatives of the Croatian Parliament, to be included also in the addit"
+        }
+      ]
+    },
+    "Helsinki-NLP/opus-mt-sla-en|beams=5": {
+      "exact_match": 0.15,
+      "mean_similarity": 0.4923700697562899,
+      "n": 100,
+      "examples": [
+        {
+          "id": "ParlaMint-HR_2016-11-23-0.u18415",
+          "ours": "Colleague Pernar has hurt article 238, defaming and insulting representatives. You resent the fact that the Croatian soldier was legitimate in operations in BiH along with the BiH army under the Izetbegovic agreement, Tudjman in Villa Dalmatia in Split in '94. Don't spread the untruths, it's demeani",
+          "parlamint": "My colleague Pernar was injured by Article 238, demeaning and insulting MPs. You are offended by the fact that the Croatian soldier was legitimate in operations in BiH along with the BiH Army as the basis of the Izetbegovic agreement, Tudjman in Villa Dalmatia in Split in '94. years Don't spread the"
+        },
+        {
+          "id": "ParlaMint-HR_2021-02-24-0.u35561",
+          "ours": "Infringement of Art. 238. Comrade Brkan, you are a member of the HDZ Club, since you have not once shown autonomy in your vote, here I demand that when there is a HOK to show that you are autonomous, so when Branko Bacic calls me, I will not identify with you. Since you always vote as Branko Bachic ",
+          "parlamint": "Injury. 238. Comrade Brkan, you are a member of the HDZ Club, since you have never once shown autonomy in your vote, here I demand that when it comes to being an HOC to show that you are autonomous, so when Branko Bačić calls me, I will not identify it with you. Since you always vote as Branko Bačić"
+        },
+        {
+          "id": "ParlaMint-HR_2005-11-09-0.u45820",
+          "ours": "Thank you very much, Mr. President. I'd like to remind you that yesterday... sent in the procedure for amending the Law on Income Tax and the Proposal for Amendments to the Transport Act, which supported 25 representatives of the Croatian Parliament in order to be included also in the additions to t",
+          "parlamint": "Thank you very much, Mr. President. Namely, I'd like to remind you that yesterday... addressed in the procedure of the Amendment to the Law on Profit Tax and the Proposal for amendments to the Transport Act, supported by 25 representatives of the Croatian Parliament, to be included also in the addit"
+        }
+      ]
+    }
+  }
+}

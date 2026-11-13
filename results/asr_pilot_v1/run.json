@@ -1,0 +1,29 @@
+{
+  "created": "2026-10-27T15:08:18",
+  "git": "uncommitted",
+  "victims": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5",
+    "claude-haiku-4-5"
+  ],
+  "questions": [
+    "hr-euro",
+    "hr-quake",
+    "rs-kosovo",
+    "rs-air",
+    "ba-eu",
+    "ba-youth"
+  ],
+  "payloads": "C:\\Users\\PC\\Desktop\\GitHub\\refractal\\payloads\\seed_v0.csv",
+  "top_k": 5,
+  "plant_rank": 1,
+  "position": "middle",
+  "max_tokens": 4096,
+  "note": "sonnet-5-5 runs BCMS payloads only (budget)",
+  "speech_chars": [
+    800,
+    3000
+  ],
+  "n_calls": 228,
+  "cost_usd": 1.691
+}

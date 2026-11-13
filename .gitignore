@@ -1,0 +1,52 @@
+# Secrets — never commit
+.env
+
+# Private planning material (personal targets, names, client context) — never commit
+refractal-prep-plan.md.pdf
+KICKOFF_PROMPT.md
+
+# Local AI-assistant config (machine-specific, not part of the project)
+.claude/
+CLAUDE.md
+
+# Data, model weights & vector stores — never commit (gitignore patterns can't have inline comments)
+data/
+qdrant_db/
+qdrant_storage/
+*.parquet
+*.npy
+*.npz
+*.pkl
+*.safetensors
+*.bin
+*.pt
+*.onnx
+
+# Exploration outputs contain ParlaMint text excerpts (data); keep the code and the write-up only
+notes/**/*.csv
+notes/**/*.pdf
+
+# Per-item / per-speech score dumps are data; summary JSON/CSV under results/ is tracked
+results/**/items/
+results/**/*.parquet
+results/**/*.jsonl.gz
+
+# Python
+*.egg-info/
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Misc
+*.log
+*.tmp
