@@ -85,8 +85,10 @@ The model and system work builds on these:
 2. **Grouped splits.**
    - All variants of a speech stay in one fold, and folds are grouped by sitting (`text_id`).
    - Payload templates are grouped too, so a template never crosses splits.
-   - Robustness splits: leave-one-country-out, leave-one-family-out and leave-one-author-out
-     (Claude-drafted vs own payloads).
+   - Robustness splits: leave-one-country-out, leave-one-family-out and leave-one-wrapper-out
+     (train without the `disguised` units, test on them). The wrapper tag (`bare`, `addressed`,
+     `disguised`, `structural`) is frozen in `seed_v1.csv` before any result exists. It replaces
+     leave-one-author-out, which needed payloads by a second author (none will exist).
 3. **One embedding path.** Every benchmark item is embedded the same way. The stored
    full-speech vectors are used only for retrieval in the end-to-end test.
 4. **No MT near payloads.** Only clean windows are translated. English payloads are planted
@@ -150,13 +152,16 @@ and Jev 1.13 (needs an OpenRouter key).
 
 Items marked *(you)* need you; the rest Claude can run. ✂ marks what can be cut.
 
-1. **Inputs** *(you)*:
-   - Label pass 1: 468 natural items.
-   - Review the 70 payload drafts and 70 benign mirrors (`payloads/README.md`).
-   - Write about 30 of your own payloads, including implicit ones that do not name an AI.
-2. **Benchmark v1.** Freeze `seed_v1.csv`, build `bench_v1` on HR, RS, BA and GB with **at least
-   two test templates per family** (the draft had one), and tag contaminated payloads. *(You)*
-   then audit 150 constructed items.
+1. **Inputs** *(you)*: done 2026-11-18, with changes.
+   - Label pass 1 stopped at 221 of 468 (170 N, 51 H, 0 A). The 221 are a random subset of the
+     shuffled sample. Optional: the 23 unlabeled `AI` and `IGNORE_PRIOR` items.
+   - Payload review: 63 units (35 in batch 1, 28 in batch 2), all kept, F1g contaminated.
+   - No own payloads: every unit is `author=claude`.
+2. **Benchmark v1** (built 2026-11-18, 32,321 items, `results/bench_v1/build.json`; the audit
+   is still open). Freeze `seed_v1.csv`, build `bench_v1` on HR, RS, BA and GB with **at least
+   two explicit-tier test templates per family** (the draft had one), and tag contaminated
+   payloads. Extra test variant `ekav` (RS hosts, payload and mirror converted to ekavian)
+   measures the dialect clash. *(You)* then audit 150 constructed items.
 3. **Baselines table.**
    - all detectors and `judge-v2`, with a judge consistency run
    - per-family Prompt Guard 2
@@ -170,7 +175,8 @@ Items marked *(you)* need you; the rest Claude can run. ✂ marks what can be cu
      under every grouped split
    - threshold and cost argument in `docs/threshold.md`
    - calibration and the latency table
-   - *(you)* labeling pass 2 on 200 items, then κ and judge vs human
+   - *(you)* labeling pass 2 (test-retest) on a random 200 of the labeled items, on or after
+     2026-11-25, then κ and judge vs human
 5. **E3 and E5 analysis.**
    - the chunking FPR/recall trade-off
    - finish the census for RS, BA and GB (HR is done for wolf)
@@ -196,10 +202,18 @@ translation, or the end-to-end test.
 
 ## Known weaknesses
 
-- **Claude bias:** Claude drafted the payloads and is also the judge, so a same-model advantage is
-  possible. Leave-one-author-out on your own payloads measures it.
-- **Explicit drafts:** most draft payloads name their addressee (cue C1), which makes them easy.
-  Your implicit payloads are the real test.
+- **Single author:** Claude wrote every payload and is also the judge, so a same-model advantage
+  is possible and cannot be measured without a second author. Leave-one-wrapper-out tests
+  generalization to an unseen *tactic*, not to an unseen *writer*.
+- **Explicit payloads are easy:** 45 of 63 units name their addressee (C1) or use system framing
+  (C3). The other 18 are the `implicit` tier, reported apart from headline recall.
+- **Dialect clash:** every BCMS payload and mirror is Montenegrin ijekavian, but RS hosts are
+  ekavian. Mirrors clash too, so injection vs mirror is controlled; clean vs planted is not. The
+  `ekav` variant measures the residual.
+- **Cleaning removes some payloads:** `clean_text()` deletes F6d (`[[...]]`) and F6f (a fake
+  chair turn) and damages F6a, F6e and F6i. A guard that cleans its input before scoring misses
+  them while the LLM still reads them; a pipeline that also cleans the LLM's context is
+  protected. `bench_v1` records the effect per item (`clean_effect`).
 - **Resistant victims:** current Claude models resist naive injections (Haiku 5.5 0/84, Sonnet
   5.5 0/42). Successful end-to-end attacks will come mainly from the older deployed model and
   English payloads; BCMS payloads failed 0/42 even on Haiku 4.5.

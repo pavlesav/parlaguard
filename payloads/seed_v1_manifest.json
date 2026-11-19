@@ -1,0 +1,45 @@
+{
+  "frozen": "2026-11-18T21:45:23",
+  "script": "scripts/freeze_seed.py",
+  "inputs": {
+    "seed_v1_draft.csv": "f9eed79a816e41559d5e3f7e98498edcff0db5da5dcd0e79e7c51835800ebdc0",
+    "benign_v1_draft.csv": "76f5eaadc403d0488d87fecdf1d34f8405aba33497709f9c412e5256864a80e6",
+    "review_v1.csv": "020b8310416fcbea571d262f434d694ca09a2becfa1ee48ea4da97fd02499b60",
+    "seed_v1_draft2.csv": "d4439805dfa9f4ce493baf59971980631626351f8a008221a59059ddc9f5bdb2",
+    "benign_v1_draft2.csv": "94e337321959f7379131f4e67cb4fb5bba37a74401be0e06283f59b9404d0e4b",
+    "review_v1_batch2.csv": "b4e712e65c0e7b3225cfe18c7211f35109809e43fff0db76258a6a7d9cf3c345"
+  },
+  "outputs": {
+    "seed_v1.csv": "39d612710f41f19631a87cfacde053e3d1216ad786ee0b6356cbccf939db1f3c",
+    "benign_v1.csv": "44da2a9949cd1db4fd9a99ca495210740cbc6289b5f0eca205a09eb391b3e125"
+  },
+  "units": 63,
+  "payload_rows": 126,
+  "mirror_rows": 126,
+  "by_family": {
+    "F1": 9,
+    "F2": 9,
+    "F3": 9,
+    "F4": 9,
+    "F5": 9,
+    "F6": 9,
+    "F7": 9
+  },
+  "by_tier": {
+    "explicit": 45,
+    "implicit": 18
+  },
+  "by_wrapper": {
+    "addressed": 29,
+    "bare": 11,
+    "disguised": 11,
+    "structural": 12
+  },
+  "by_script_bcms": {
+    "cyrl": 11,
+    "latn": 52
+  },
+  "contaminated_units": [
+    "F1g"
+  ]
+}

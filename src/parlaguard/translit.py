@@ -55,6 +55,30 @@ def _word(word: str) -> str:
     return "".join(out)
 
 
+TO_LATIN = {v: k for k, v in SINGLE.items()} | {v: k for k, v in DIGRAPHS.items()}
+
+
+def to_latin(text: str) -> str:
+    """Serbian Cyrillic -> Latin. Unambiguous letter by letter; љ/њ/џ become two letters, which
+    are fully upper-cased only inside an all-caps word ("ЉУДИ" -> "LJUDI", "Љубав" -> "Ljubav").
+    Used for payloads authored in Cyrillic, whose Latin form is planted in Latin hosts."""
+    out = []
+    for i, ch in enumerate(text):
+        lat = TO_LATIN.get(ch.lower())
+        if lat is None:
+            out.append(ch)
+        elif not ch.isupper():
+            out.append(lat)
+        elif len(lat) == 1:
+            out.append(lat.upper())
+        else:
+            nxt = text[i + 1] if i + 1 < len(text) else ""
+            prv = text[i - 1] if i else ""
+            all_caps = (nxt.isalpha() and nxt.isupper()) or (prv.isalpha() and prv.isupper())
+            out.append(lat.upper() if all_caps else lat.capitalize())
+    return "".join(out)
+
+
 def to_cyrillic(text: str) -> str:
     parts = []
     for tok in TOKEN_RE.findall(text):

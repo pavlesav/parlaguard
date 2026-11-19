@@ -1,0 +1,4 @@
+# Payload CSVs hold multi-line texts (F6 delimiters) inside quoted fields. With core.autocrlf=true,
+# git would turn those embedded newlines into \r\n on checkout and change the planted text.
+payloads/*.csv text eol=lf
+labels/*.csv text eol=lf

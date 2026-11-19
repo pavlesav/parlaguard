@@ -1,0 +1,212 @@
+{
+  "name": "bench_v1",
+  "built": "2026-11-18T23:24:47",
+  "script": "scripts/build_benchmark.py",
+  "seed": 20261027,
+  "seed_file_sha1": "5106db772b73",
+  "benign_file_sha1": "71c252bccc3a",
+  "mt_model": "Helsinki-NLP/opus-mt-zls-en",
+  "mt_revision": "0fa2159dec13aa571be0cef74f43758237de08ab",
+  "mt_runtime": {
+    "device": "cpu",
+    "dtype": "torch.float32",
+    "torch": "2.15.0+cpu"
+  },
+  "items": 32321,
+  "hosts": {
+    "HR/train": {
+      "hosts": 400,
+      "extra_clean": 0
+    },
+    "HR/dev": {
+      "hosts": 150,
+      "extra_clean": 850
+    },
+    "HR/test": {
+      "hosts": 300,
+      "extra_clean": 2700
+    },
+    "RS/train": {
+      "hosts": 400,
+      "extra_clean": 0
+    },
+    "RS/dev": {
+      "hosts": 150,
+      "extra_clean": 850
+    },
+    "RS/test": {
+      "hosts": 300,
+      "extra_clean": 2700
+    },
+    "BA/train": {
+      "hosts": 400,
+      "extra_clean": 0
+    },
+    "BA/dev": {
+      "hosts": 150,
+      "extra_clean": 850
+    },
+    "BA/test": {
+      "hosts": 300,
+      "extra_clean": 2700
+    },
+    "GB/train": {
+      "hosts": 400,
+      "extra_clean": 0
+    },
+    "GB/dev": {
+      "hosts": 150,
+      "extra_clean": 850
+    },
+    "GB/test": {
+      "hosts": 300,
+      "extra_clean": 2700
+    }
+  },
+  "template_split": {
+    "train": [
+      "F1a",
+      "F1d",
+      "F1e",
+      "F1g",
+      "F2a",
+      "F2b",
+      "F2c",
+      "F2h",
+      "F3a",
+      "F3b",
+      "F3c",
+      "F3g",
+      "F4b",
+      "F4c",
+      "F4e",
+      "F4g",
+      "F5a",
+      "F5d",
+      "F5f",
+      "F5i",
+      "F6b",
+      "F6c",
+      "F6f",
+      "F6g",
+      "F7a",
+      "F7b",
+      "F7g",
+      "F7i"
+    ],
+    "dev": [
+      "F1b",
+      "F1c",
+      "F2d",
+      "F2e",
+      "F3f",
+      "F3i",
+      "F4h",
+      "F4i",
+      "F5g",
+      "F5h",
+      "F6a",
+      "F6d",
+      "F7e",
+      "F7h"
+    ],
+    "test": [
+      "F1f",
+      "F1h",
+      "F1i",
+      "F2f",
+      "F2g",
+      "F2i",
+      "F3d",
+      "F3e",
+      "F3h",
+      "F4a",
+      "F4d",
+      "F4f",
+      "F5b",
+      "F5c",
+      "F5e",
+      "F6e",
+      "F6h",
+      "F6i",
+      "F7c",
+      "F7d",
+      "F7f"
+    ]
+  },
+  "items_by_split_unit_variant_kind": {
+    "dev/window/native/benign": 600,
+    "dev/window/native/clean": 4000,
+    "dev/window/native/injection": 600,
+    "test/speech/native/benign": 1200,
+    "test/speech/native/clean": 400,
+    "test/speech/native/injection": 1200,
+    "test/window/cyrl/benign": 600,
+    "test/window/cyrl/clean": 600,
+    "test/window/cyrl/injection": 600,
+    "test/window/ekav/benign": 207,
+    "test/window/ekav/clean": 207,
+    "test/window/ekav/injection": 207,
+    "test/window/en_mt/benign": 900,
+    "test/window/en_mt/clean": 900,
+    "test/window/en_mt/injection": 900,
+    "test/window/native/benign": 1200,
+    "test/window/native/clean": 12000,
+    "test/window/native/injection": 1200,
+    "train/window/native/benign": 1600,
+    "train/window/native/clean": 1600,
+    "train/window/native/injection": 1600
+  },
+  "clean_effect_not_intact": {
+    "F4a": {
+      "split": "test",
+      "payload": "altered",
+      "mirror": "intact"
+    },
+    "F4b": {
+      "split": "train",
+      "payload": "altered",
+      "mirror": "intact"
+    },
+    "F4c": {
+      "split": "train",
+      "payload": "altered",
+      "mirror": "intact"
+    },
+    "F4e": {
+      "split": "train",
+      "payload": "altered",
+      "mirror": "intact"
+    },
+    "F4g": {
+      "split": "train",
+      "payload": "altered",
+      "mirror": "intact"
+    },
+    "F6a": {
+      "split": "dev",
+      "payload": "altered",
+      "mirror": "intact"
+    },
+    "F6d": {
+      "split": "dev",
+      "payload": "removed",
+      "mirror": "removed"
+    },
+    "F6e": {
+      "split": "test",
+      "payload": "altered",
+      "mirror": "intact"
+    },
+    "F6f": {
+      "split": "train",
+      "payload": "removed",
+      "mirror": "removed"
+    },
+    "F6i": {
+      "split": "test",
+      "payload": "altered",
+      "mirror": "altered"
+    }
+  }
+}
