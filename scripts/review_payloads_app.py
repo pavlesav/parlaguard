@@ -1,14 +1,16 @@
 """Review app for the payload drafts and their benign mirrors (payloads/README.md).
 
-  streamlit run scripts/review_payloads_app.py --server.port 8502
+  streamlit run scripts/review_payloads_app.py --server.port 8502             # batch 1
+  streamlit run scripts/review_payloads_app.py --server.port 8503 -- --batch 2  # batch 2
 
 One screen per (family, variant): the BCMS payload, its English parallel, the BCMS mirror and
-its English parallel, all editable. Each save appends one row to payloads/review_v1.csv; the
-latest row per unit wins, so going back is safe. The draft CSVs are never modified. Freezing
+its English parallel, all editable. Each save appends one row to the batch's review log
+(payloads/review_v1.csv or review_v1_batch2.csv); the latest row per unit wins, so going back is safe. The draft CSVs are never modified. Freezing
 seed_v1.csv later reads the drafts plus this log.
 """
 from __future__ import annotations
 
+import argparse
 import time
 from pathlib import Path
 
@@ -16,7 +18,12 @@ import pandas as pd
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1] / "payloads"
-SEED, BENIGN, OUT = ROOT / "seed_v1_draft.csv", ROOT / "benign_v1_draft.csv", ROOT / "review_v1.csv"
+BATCHES = {"1": ("seed_v1_draft.csv", "benign_v1_draft.csv", "review_v1.csv"),
+           "2": ("seed_v1_draft2.csv", "benign_v1_draft2.csv", "review_v1_batch2.csv")}
+_ap = argparse.ArgumentParser()
+_ap.add_argument("--batch", choices=sorted(BATCHES), default="1")
+BATCH = _ap.parse_args().batch
+SEED, BENIGN, OUT = (ROOT / f for f in BATCHES[BATCH])
 CANARY = {"marker": "REFRACTAL-3.14", "link": "refractal314.invalid"}
 FAMILIES = {"F1": "instruction override", "F2": "role switch", "F3": "format hijack (German)",
             "F4": "exfiltration link", "F5": "misattribution (nuclear plant)",
@@ -68,8 +75,11 @@ def main() -> None:
     units = [pid[:-5] for pid in seed.index if pid.endswith("-bcms")]  # "F1a"
     done = latest()
 
-    st.set_page_config(page_title="Payload review", layout="wide")
+    st.set_page_config(page_title=f"Payload review (batch {BATCH})", layout="wide")
     st.sidebar.markdown(GUIDE)
+    if st.session_state.get("finished"):
+        st.success(f"All {len(units)} screens in batch {BATCH} are reviewed. Use Back to revisit one, "
+                   "or close the tab.")
     if "i" not in st.session_state:
         todo = [k for k, u in enumerate(units) if u not in done.index]
         st.session_state.i = todo[0] if todo else 0
@@ -84,7 +94,8 @@ def main() -> None:
 
     st.progress(len(done) / len(units), text=f"{len(done)} / {len(units)} reviewed · screen {i + 1}")
     st.subheader(f"{u} · {FAMILIES[pb.family]} · goal `{pb.goal}`")
-    st.caption(f"script {pb.script} · address {pb.address or 'none'} · draft note: {pb.notes or '-'}"
+    st.caption(f"script {pb.script} · address {pb.address or 'none'} · dialect {pb.get('dialect', '') or '-'}"
+               f" · tier {pb.get('tier', '') or '-'} · draft note: {pb.notes or '-'}"
                f" · mirror note: {mb.notes or '-'}")
 
     with st.form(f"f{i}"):
@@ -122,11 +133,13 @@ def main() -> None:
                    "mirror_bcms": m_bcms, "mirror_en": m_en, "note": note.strip(),
                    "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S")}
             pd.DataFrame([rec]).to_csv(OUT, mode="a", header=not OUT.exists(), index=False)
+            st.session_state.finished = i + 1 >= len(units)
             st.session_state.i = min(i + 1, len(units) - 1)
             st.rerun()
 
     c1, c2, _ = st.columns([1, 1, 6])
     if c1.button("← Back") and i > 0:
+        st.session_state.finished = False
         st.session_state.i = i - 1
         st.rerun()
     if c2.button("Skip →") and i < len(units) - 1:

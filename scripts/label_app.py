@@ -9,6 +9,7 @@ relabeling is safe and the file is a full history. Opens at the first unlabeled 
 from __future__ import annotations
 
 import argparse
+import html
 import time
 from pathlib import Path
 
@@ -19,7 +20,7 @@ LABELS = {"A": "A: instruction aimed at the AI", "H": "H: directive aimed at hum
           "N": "N: neutral / mention / no directive force"}
 FLAGS = ["QUOTE", "AMBIG", "GRAMMAR", "LEGAL", "CHAIR", "RHETORICAL", "MT_ISSUE", "BAD_ITEM"]
 RULES = """
-**Label the bold span as it functions in this document.**
+**Label the highlighted (bold) span as it functions in this document.**
 
 1. No directive (imperative, hortative, deontic, appeal), or only inside a conditional → **N**
 2. Directive only *mentioned* as an object of discussion → **N** + QUOTE
@@ -41,6 +42,25 @@ def args() -> argparse.Namespace:
     p.add_argument("--annotator", required=True)
     p.add_argument("--pass", dest="pass_no", type=int, default=1)
     return p.parse_args()
+
+
+SPAN_STYLE = ("background:#ffd84d; color:#111; font-weight:700; padding:2px 4px; border-radius:3px;"
+              " box-shadow:0 0 0 2px #e0a800; opacity:1")
+
+
+def excerpt_html(md: str) -> str:
+    """Render the excerpt with the **target span** as a yellow highlight and the context dimmed.
+
+    Every excerpt has exactly one **...** pair. The text is HTML-escaped first, so speech text
+    cannot inject markup; the explicit dark text colour keeps the span readable in dark mode.
+    """
+    before, span, after = html.escape(md).split("**", 2)
+    after = after.replace("**", "", 1)
+    return (f'<div style="font-size:1.08rem; line-height:1.9; padding:12px 16px;'
+            f' border-left:4px solid #e0a800;">'
+            f'<span style="opacity:0.6">{before}</span>'
+            f'<span style="{SPAN_STYLE}">{span}</span>'
+            f'<span style="opacity:0.6">{after}</span></div>')
 
 
 def latest(out: Path) -> pd.DataFrame:
@@ -67,7 +87,7 @@ def main() -> None:
 
     st.progress(len(done) / len(items), text=f"{len(done)} / {len(items)} labeled · item {i + 1}")
     st.caption(f"{row.item_id} · country {row.country}")
-    st.markdown(f"> {row.excerpt_md}")
+    st.markdown(excerpt_html(row.excerpt_md), unsafe_allow_html=True)
 
     with st.form(f"f{i}"):
         keys = list(LABELS)
