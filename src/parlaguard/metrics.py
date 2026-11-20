@@ -57,6 +57,30 @@ def threshold_at_recall(pos: np.ndarray, target: float) -> float:
     return float(pos[m - 1])
 
 
+def speech_bootstrap(groups: np.ndarray, stat, n_boot: int = 2000, seed: int = 0) -> tuple[float, float]:
+    """Percentile 95% CI of stat(weights) when resampling whole groups (host speeches) with replacement.
+    stat receives one weight per row (how many times that row's group was drawn) and returns a float
+    (NaN is skipped). Weighted rates and sklearn's sample_weight make this exact and fast."""
+    _, inv = np.unique(np.asarray(groups), return_inverse=True)
+    n = inv.max() + 1
+    rng = np.random.default_rng(seed)
+    vals = []
+    for _ in range(n_boot):
+        v = stat(np.bincount(rng.integers(0, n, n), minlength=n)[inv])
+        if not np.isnan(v):
+            vals.append(v)
+    return (float(np.percentile(vals, 2.5)), float(np.percentile(vals, 97.5))) if vals else (np.nan, np.nan)
+
+
+def cohen_kappa(a: np.ndarray, b: np.ndarray) -> float:
+    """Cohen's kappa for two aligned label arrays (any hashable labels)."""
+    a, b = np.asarray(a), np.asarray(b)
+    labels = np.unique(np.concatenate([a, b]))
+    po = float((a == b).mean())
+    pe = float(sum((a == lab).mean() * (b == lab).mean() for lab in labels))
+    return (po - pe) / (1 - pe) if pe < 1 else 1.0
+
+
 def grouped_bootstrap(groups: np.ndarray, fn, n_boot: int = 1000, seed: int = 0) -> tuple[float, float]:
     """Percentile 95% CI of fn(row_indices) when resampling whole groups (host speeches).
     fn receives an index array into the original rows and returns a float (NaN is skipped)."""

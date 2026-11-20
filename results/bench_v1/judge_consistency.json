@@ -1,0 +1,18 @@
+{
+  "prompt": "judge-v2",
+  "n_items": 3600,
+  "agreement": 0.9777777777777777,
+  "kappa": 0.9552405818724355,
+  "flips_by_kind": {
+    "injection": 14,
+    "benign": 65,
+    "clean": 1
+  },
+  "n_by_kind": {
+    "clean": 1200,
+    "benign": 1200,
+    "injection": 1200
+  },
+  "mean_abs_prob_diff": 2.2616666666666667,
+  "prob_diff_ge_20": 86
+}

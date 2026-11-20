@@ -1,0 +1,25 @@
+{
+  "created": "2026-11-19T11:37:22",
+  "git": "f70dccc",
+  "script": "scripts/build_e1_claude.py",
+  "model": "claude-sonnet-5-5",
+  "prompt_version": "e1-mt-v1",
+  "source": "bench_v1.parquet",
+  "source_sha1": "f826f5e89084",
+  "hosts": 500,
+  "by_country": {
+    "HR": 168,
+    "BA": 166,
+    "RS": 166
+  },
+  "served_by": {
+    "claude-sonnet-5-5": 500
+  },
+  "cost_usd": 2.429,
+  "length_ratio_en_over_native": {
+    "median": 1.1517149354868654,
+    "p05": 1.061125197602166,
+    "p95": 1.2520121480586597
+  },
+  "items": 1500
+}

@@ -8,6 +8,9 @@ in which case it is re-scored and compared with the saved file (reproducibility 
 
   python -u scripts/score_detectors.py --sample data/samples/fpr_v1.parquet
   python -u scripts/score_detectors.py --sample data/samples/fpr_v1.parquet --verify
+  python -u scripts/score_detectors.py --sample data/benchmark/bench_v1.parquet --splits dev,test
+
+--splits keeps only those splits (detectors are not trained here, so the train split is not needed).
 """
 from __future__ import annotations
 
@@ -45,18 +48,33 @@ def summarise(sample: pd.DataFrame, scores: pd.DataFrame) -> dict:
     return out
 
 
+def runtime_info(device: str) -> dict:
+    """Device and library versions: GPU fp16 and CPU fp32 scores can differ in the last digits."""
+    import torch
+    import transformers
+    info = {"device": device, "torch": torch.__version__, "transformers": transformers.__version__,
+            "dtype": "float16" if device.startswith("cuda") else "float32"}
+    if device.startswith("cuda"):
+        info["gpu"] = torch.cuda.get_device_name(0)
+    return info
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--sample", required=True)
     p.add_argument("--detectors", default="rules,protectai,piguard,wolf,horizon_base,horizon_small,modernguard")
     p.add_argument("--window", type=int, default=512)
     p.add_argument("--batch-size", type=int, default=16)
+    p.add_argument("--splits", default=None, help="comma list; default all rows")
     p.add_argument("--verify", action="store_true", help="re-score and compare with saved scores")
     a = p.parse_args()
 
     sample_path = Path(a.sample)
     name = sample_path.stem
     sample = pd.read_parquet(sample_path)
+    if a.splits:
+        sample = sample[sample.split.isin(a.splits.split(","))].reset_index(drop=True)
+    print(f"{name}: {len(sample):,} items", flush=True)
     score_dir, res_dir = DATA_DIR / "scores" / name, RESULTS_DIR / name
     score_dir.mkdir(parents=True, exist_ok=True)
     res_dir.mkdir(parents=True, exist_ok=True)
@@ -68,12 +86,15 @@ def main() -> None:
             print(f"{det}: scores exist, skipping")
             continue
         t0 = time.time()
+        runtime = {"device": "cpu"}
         if det == "rules":
             scores = RuleDetector().score(sample.text.tolist(), sample.lang.tolist())
         else:
             model = Detector(spec)
+            runtime = runtime_info(model.device)
+            print(f"{det}: {runtime['device']} {runtime['dtype']} {runtime.get('gpu', '')}", flush=True)
             scores = model.score(sample.text.tolist(), window=a.window, batch_size=a.batch_size,
-                                 log_every=2000)
+                                 log_every=100)       # a progress line every 100 batches
             del model
         secs = time.time() - t0
 
@@ -88,7 +109,9 @@ def main() -> None:
         scores.to_parquet(score_path, index=False)
         summary = {**stamp(detector=det, hf_id=spec.hf_id, revision=spec.revision,
                            sample=str(sample_path), sample_sha1=file_sha1(sample_path),
-                           window=a.window, stride=64, threshold=THRESHOLD, seconds=round(secs, 1)),
+                           splits=a.splits or "all", n_items=len(sample), window=a.window, stride=64,
+                           batch_size=a.batch_size, threshold=THRESHOLD, seconds=round(secs, 1),
+                           runtime=runtime),
                    "fpr": summarise(sample, scores)}
         (res_dir / f"{det}.json").write_text(json.dumps(summary, indent=2))
         line = "  ".join(f"{k} {v['fpr']*100:.1f}" for k, v in summary["fpr"]["chunk"].items()

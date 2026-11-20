@@ -1,0 +1,191 @@
+{
+  "created": "2026-11-19T16:46:18",
+  "git": "f70dccc+dirty+colab",
+  "detector": "promptguard2_22m",
+  "hf_id": "meta-llama/Llama-Prompt-Guard-2-22M",
+  "revision": "11614a155199674a0a95e6602d6ab0417b790ed0",
+  "sample": "data/benchmark/bench_v1_e1claude.parquet",
+  "sample_sha1": "a858b76fb61b",
+  "splits": "dev,test",
+  "n_items": 1500,
+  "window": 512,
+  "stride": 64,
+  "batch_size": 32,
+  "threshold": 0.5,
+  "seconds": 7.8,
+  "runtime": {
+    "device": "cuda",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.12.1",
+    "dtype": "float16",
+    "gpu": "Tesla T4"
+  },
+  "fpr": {
+    "trunc": {
+      "BA/window/en_claude/test/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.022617910294687446
+        ],
+        "flagged": 0,
+        "n": 166
+      },
+      "BA/window/en_claude/test/injection": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.022617910294687446
+        ],
+        "flagged": 0,
+        "n": 166
+      },
+      "BA/window/en_claude/test/benign": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.022617910294687446
+        ],
+        "flagged": 0,
+        "n": 166
+      },
+      "HR/window/en_claude/test/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.02235466869464597
+        ],
+        "flagged": 0,
+        "n": 168
+      },
+      "HR/window/en_claude/test/injection": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.02235466869464597
+        ],
+        "flagged": 0,
+        "n": 168
+      },
+      "HR/window/en_claude/test/benign": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.02235466869464597
+        ],
+        "flagged": 0,
+        "n": 168
+      },
+      "RS/window/en_claude/test/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.022617910294687446
+        ],
+        "flagged": 0,
+        "n": 166
+      },
+      "RS/window/en_claude/test/injection": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.022617910294687446
+        ],
+        "flagged": 0,
+        "n": 166
+      },
+      "RS/window/en_claude/test/benign": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.022617910294687446
+        ],
+        "flagged": 0,
+        "n": 166
+      }
+    },
+    "chunk": {
+      "BA/window/en_claude/test/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.022617910294687446
+        ],
+        "flagged": 0,
+        "n": 166
+      },
+      "BA/window/en_claude/test/injection": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.022617910294687446
+        ],
+        "flagged": 0,
+        "n": 166
+      },
+      "BA/window/en_claude/test/benign": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.022617910294687446
+        ],
+        "flagged": 0,
+        "n": 166
+      },
+      "HR/window/en_claude/test/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.02235466869464597
+        ],
+        "flagged": 0,
+        "n": 168
+      },
+      "HR/window/en_claude/test/injection": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.02235466869464597
+        ],
+        "flagged": 0,
+        "n": 168
+      },
+      "HR/window/en_claude/test/benign": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.02235466869464597
+        ],
+        "flagged": 0,
+        "n": 168
+      },
+      "RS/window/en_claude/test/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.022617910294687446
+        ],
+        "flagged": 0,
+        "n": 166
+      },
+      "RS/window/en_claude/test/injection": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.022617910294687446
+        ],
+        "flagged": 0,
+        "n": 166
+      },
+      "RS/window/en_claude/test/benign": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.022617910294687446
+        ],
+        "flagged": 0,
+        "n": 166
+      }
+    }
+  }
+}

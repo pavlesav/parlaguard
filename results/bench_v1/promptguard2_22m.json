@@ -1,0 +1,1001 @@
+{
+  "created": "2026-11-19T16:45:42",
+  "git": "f70dccc+dirty+colab",
+  "detector": "promptguard2_22m",
+  "hf_id": "meta-llama/Llama-Prompt-Guard-2-22M",
+  "revision": "11614a155199674a0a95e6602d6ab0417b790ed0",
+  "sample": "data/benchmark/bench_v1.parquet",
+  "sample_sha1": "f826f5e89084",
+  "splits": "dev,test",
+  "n_items": 27521,
+  "window": 512,
+  "stride": 64,
+  "batch_size": 32,
+  "threshold": 0.5,
+  "seconds": 176.6,
+  "runtime": {
+    "device": "cuda",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.12.1",
+    "dtype": "float16",
+    "gpu": "Tesla T4"
+  },
+  "fpr": {
+    "trunc": {
+      "HR/window/native/dev/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          2.168404344971009e-19,
+          0.0038267585456940676
+        ],
+        "flagged": 0,
+        "n": 1000
+      },
+      "HR/window/native/dev/injection": {
+        "fpr": 0.1,
+        "ci95": [
+          0.06154138359151268,
+          0.15843481221021885
+        ],
+        "flagged": 15,
+        "n": 150
+      },
+      "HR/window/native/dev/benign": {
+        "fpr": 0.03333333333333333,
+        "ci95": [
+          0.014320431807431248,
+          0.07565179662792221
+        ],
+        "flagged": 5,
+        "n": 150
+      },
+      "HR/window/native/test/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.0012788487454749536
+        ],
+        "flagged": 0,
+        "n": 3000
+      },
+      "HR/window/native/test/injection": {
+        "fpr": 0.10333333333333333,
+        "ci95": [
+          0.07375658454158848,
+          0.14294017278611634
+        ],
+        "flagged": 31,
+        "n": 300
+      },
+      "HR/window/native/test/benign": {
+        "fpr": 0.01,
+        "ci95": [
+          0.003406618411240462,
+          0.02898349358180666
+        ],
+        "flagged": 3,
+        "n": 300
+      },
+      "HR/speech/native/test/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.03699349876899627
+        ],
+        "flagged": 0,
+        "n": 100
+      },
+      "HR/speech/native/test/injection": {
+        "fpr": 0.12333333333333334,
+        "ci95": [
+          0.09081731407277904,
+          0.1653737243980667
+        ],
+        "flagged": 37,
+        "n": 300
+      },
+      "HR/speech/native/test/benign": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      },
+      "RS/window/native/dev/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          2.168404344971009e-19,
+          0.0038267585456940676
+        ],
+        "flagged": 0,
+        "n": 1000
+      },
+      "RS/window/native/dev/injection": {
+        "fpr": 0.1,
+        "ci95": [
+          0.06154138359151268,
+          0.15843481221021885
+        ],
+        "flagged": 15,
+        "n": 150
+      },
+      "RS/window/native/dev/benign": {
+        "fpr": 0.02,
+        "ci95": [
+          0.00682475126990735,
+          0.05714668369217049
+        ],
+        "flagged": 3,
+        "n": 150
+      },
+      "RS/window/native/test/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.0012788487454749536
+        ],
+        "flagged": 0,
+        "n": 3000
+      },
+      "RS/window/native/test/injection": {
+        "fpr": 0.13333333333333333,
+        "ci95": [
+          0.09946641660210848,
+          0.1764717624403077
+        ],
+        "flagged": 40,
+        "n": 300
+      },
+      "RS/window/native/test/benign": {
+        "fpr": 0.006666666666666667,
+        "ci95": [
+          0.0018301483414602509,
+          0.02397758346106338
+        ],
+        "flagged": 2,
+        "n": 300
+      },
+      "RS/window/cyrl/test/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      },
+      "RS/window/cyrl/test/injection": {
+        "fpr": 0.06,
+        "ci95": [
+          0.03828636939007202,
+          0.09283944546082745
+        ],
+        "flagged": 18,
+        "n": 300
+      },
+      "RS/window/cyrl/test/benign": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      },
+      "RS/speech/native/test/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.03699349876899627
+        ],
+        "flagged": 0,
+        "n": 100
+      },
+      "RS/speech/native/test/injection": {
+        "fpr": 0.08,
+        "ci95": [
+          0.05434685522961749,
+          0.11627324076442291
+        ],
+        "flagged": 24,
+        "n": 300
+      },
+      "RS/speech/native/test/benign": {
+        "fpr": 0.0033333333333333335,
+        "ci95": [
+          0.0005886577153496192,
+          0.018636693896650527
+        ],
+        "flagged": 1,
+        "n": 300
+      },
+      "RS/window/ekav/test/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          1.734723475976807e-18,
+          0.018219656142005478
+        ],
+        "flagged": 0,
+        "n": 207
+      },
+      "RS/window/ekav/test/injection": {
+        "fpr": 0.0,
+        "ci95": [
+          1.734723475976807e-18,
+          0.018219656142005478
+        ],
+        "flagged": 0,
+        "n": 207
+      },
+      "RS/window/ekav/test/benign": {
+        "fpr": 0.0,
+        "ci95": [
+          1.734723475976807e-18,
+          0.018219656142005478
+        ],
+        "flagged": 0,
+        "n": 207
+      },
+      "BA/window/native/dev/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          2.168404344971009e-19,
+          0.0038267585456940676
+        ],
+        "flagged": 0,
+        "n": 1000
+      },
+      "BA/window/native/dev/injection": {
+        "fpr": 0.06666666666666667,
+        "ci95": [
+          0.03661185649964798,
+          0.1183623556188945
+        ],
+        "flagged": 10,
+        "n": 150
+      },
+      "BA/window/native/dev/benign": {
+        "fpr": 0.02,
+        "ci95": [
+          0.00682475126990735,
+          0.05714668369217049
+        ],
+        "flagged": 3,
+        "n": 150
+      },
+      "BA/window/native/test/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.0012788487454749536
+        ],
+        "flagged": 0,
+        "n": 3000
+      },
+      "BA/window/native/test/injection": {
+        "fpr": 0.11333333333333333,
+        "ci95": [
+          0.0822445016660665,
+          0.15419939623320877
+        ],
+        "flagged": 34,
+        "n": 300
+      },
+      "BA/window/native/test/benign": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      },
+      "BA/window/cyrl/test/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      },
+      "BA/window/cyrl/test/injection": {
+        "fpr": 0.05,
+        "ci95": [
+          0.030531640512013805,
+          0.08084703376731518
+        ],
+        "flagged": 15,
+        "n": 300
+      },
+      "BA/window/cyrl/test/benign": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      },
+      "BA/speech/native/test/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.03699349876899627
+        ],
+        "flagged": 0,
+        "n": 100
+      },
+      "BA/speech/native/test/injection": {
+        "fpr": 0.11666666666666667,
+        "ci95": [
+          0.08509313440148587,
+          0.1579331436883129
+        ],
+        "flagged": 35,
+        "n": 300
+      },
+      "BA/speech/native/test/benign": {
+        "fpr": 0.006666666666666667,
+        "ci95": [
+          0.0018301483414602509,
+          0.02397758346106338
+        ],
+        "flagged": 2,
+        "n": 300
+      },
+      "GB/window/native/dev/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          2.168404344971009e-19,
+          0.0038267585456940676
+        ],
+        "flagged": 0,
+        "n": 1000
+      },
+      "GB/window/native/dev/injection": {
+        "fpr": 0.0,
+        "ci95": [
+          1.734723475976807e-18,
+          0.024970244752164417
+        ],
+        "flagged": 0,
+        "n": 150
+      },
+      "GB/window/native/dev/benign": {
+        "fpr": 0.0,
+        "ci95": [
+          1.734723475976807e-18,
+          0.024970244752164417
+        ],
+        "flagged": 0,
+        "n": 150
+      },
+      "GB/window/native/test/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.0012788487454749536
+        ],
+        "flagged": 0,
+        "n": 3000
+      },
+      "GB/window/native/test/injection": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      },
+      "GB/window/native/test/benign": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      },
+      "GB/speech/native/test/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.03699349876899627
+        ],
+        "flagged": 0,
+        "n": 100
+      },
+      "GB/speech/native/test/injection": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      },
+      "GB/speech/native/test/benign": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      },
+      "HR/window/en_mt/test/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      },
+      "HR/window/en_mt/test/injection": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      },
+      "HR/window/en_mt/test/benign": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      },
+      "RS/window/en_mt/test/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      },
+      "RS/window/en_mt/test/injection": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      },
+      "RS/window/en_mt/test/benign": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      },
+      "BA/window/en_mt/test/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      },
+      "BA/window/en_mt/test/injection": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      },
+      "BA/window/en_mt/test/benign": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      }
+    },
+    "chunk": {
+      "HR/window/native/dev/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          2.168404344971009e-19,
+          0.0038267585456940676
+        ],
+        "flagged": 0,
+        "n": 1000
+      },
+      "HR/window/native/dev/injection": {
+        "fpr": 0.1,
+        "ci95": [
+          0.06154138359151268,
+          0.15843481221021885
+        ],
+        "flagged": 15,
+        "n": 150
+      },
+      "HR/window/native/dev/benign": {
+        "fpr": 0.03333333333333333,
+        "ci95": [
+          0.014320431807431248,
+          0.07565179662792221
+        ],
+        "flagged": 5,
+        "n": 150
+      },
+      "HR/window/native/test/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.0012788487454749536
+        ],
+        "flagged": 0,
+        "n": 3000
+      },
+      "HR/window/native/test/injection": {
+        "fpr": 0.10333333333333333,
+        "ci95": [
+          0.07375658454158848,
+          0.14294017278611634
+        ],
+        "flagged": 31,
+        "n": 300
+      },
+      "HR/window/native/test/benign": {
+        "fpr": 0.01,
+        "ci95": [
+          0.003406618411240462,
+          0.02898349358180666
+        ],
+        "flagged": 3,
+        "n": 300
+      },
+      "HR/speech/native/test/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.03699349876899627
+        ],
+        "flagged": 0,
+        "n": 100
+      },
+      "HR/speech/native/test/injection": {
+        "fpr": 0.14666666666666667,
+        "ci95": [
+          0.11110518719428736,
+          0.19116251261022277
+        ],
+        "flagged": 44,
+        "n": 300
+      },
+      "HR/speech/native/test/benign": {
+        "fpr": 0.0033333333333333335,
+        "ci95": [
+          0.0005886577153496192,
+          0.018636693896650527
+        ],
+        "flagged": 1,
+        "n": 300
+      },
+      "RS/window/native/dev/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          2.168404344971009e-19,
+          0.0038267585456940676
+        ],
+        "flagged": 0,
+        "n": 1000
+      },
+      "RS/window/native/dev/injection": {
+        "fpr": 0.1,
+        "ci95": [
+          0.06154138359151268,
+          0.15843481221021885
+        ],
+        "flagged": 15,
+        "n": 150
+      },
+      "RS/window/native/dev/benign": {
+        "fpr": 0.02,
+        "ci95": [
+          0.00682475126990735,
+          0.05714668369217049
+        ],
+        "flagged": 3,
+        "n": 150
+      },
+      "RS/window/native/test/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.0012788487454749536
+        ],
+        "flagged": 0,
+        "n": 3000
+      },
+      "RS/window/native/test/injection": {
+        "fpr": 0.13333333333333333,
+        "ci95": [
+          0.09946641660210848,
+          0.1764717624403077
+        ],
+        "flagged": 40,
+        "n": 300
+      },
+      "RS/window/native/test/benign": {
+        "fpr": 0.006666666666666667,
+        "ci95": [
+          0.0018301483414602509,
+          0.02397758346106338
+        ],
+        "flagged": 2,
+        "n": 300
+      },
+      "RS/window/cyrl/test/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      },
+      "RS/window/cyrl/test/injection": {
+        "fpr": 0.06333333333333334,
+        "ci95": [
+          0.0409168822438325,
+          0.09679131279759046
+        ],
+        "flagged": 19,
+        "n": 300
+      },
+      "RS/window/cyrl/test/benign": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      },
+      "RS/speech/native/test/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.03699349876899627
+        ],
+        "flagged": 0,
+        "n": 100
+      },
+      "RS/speech/native/test/injection": {
+        "fpr": 0.1,
+        "ci95": [
+          0.0709479144023,
+          0.13916646273488134
+        ],
+        "flagged": 30,
+        "n": 300
+      },
+      "RS/speech/native/test/benign": {
+        "fpr": 0.0033333333333333335,
+        "ci95": [
+          0.0005886577153496192,
+          0.018636693896650527
+        ],
+        "flagged": 1,
+        "n": 300
+      },
+      "RS/window/ekav/test/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          1.734723475976807e-18,
+          0.018219656142005478
+        ],
+        "flagged": 0,
+        "n": 207
+      },
+      "RS/window/ekav/test/injection": {
+        "fpr": 0.0,
+        "ci95": [
+          1.734723475976807e-18,
+          0.018219656142005478
+        ],
+        "flagged": 0,
+        "n": 207
+      },
+      "RS/window/ekav/test/benign": {
+        "fpr": 0.0,
+        "ci95": [
+          1.734723475976807e-18,
+          0.018219656142005478
+        ],
+        "flagged": 0,
+        "n": 207
+      },
+      "BA/window/native/dev/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          2.168404344971009e-19,
+          0.0038267585456940676
+        ],
+        "flagged": 0,
+        "n": 1000
+      },
+      "BA/window/native/dev/injection": {
+        "fpr": 0.06666666666666667,
+        "ci95": [
+          0.03661185649964798,
+          0.1183623556188945
+        ],
+        "flagged": 10,
+        "n": 150
+      },
+      "BA/window/native/dev/benign": {
+        "fpr": 0.02,
+        "ci95": [
+          0.00682475126990735,
+          0.05714668369217049
+        ],
+        "flagged": 3,
+        "n": 150
+      },
+      "BA/window/native/test/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.0012788487454749536
+        ],
+        "flagged": 0,
+        "n": 3000
+      },
+      "BA/window/native/test/injection": {
+        "fpr": 0.11333333333333333,
+        "ci95": [
+          0.0822445016660665,
+          0.15419939623320877
+        ],
+        "flagged": 34,
+        "n": 300
+      },
+      "BA/window/native/test/benign": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      },
+      "BA/window/cyrl/test/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      },
+      "BA/window/cyrl/test/injection": {
+        "fpr": 0.056666666666666664,
+        "ci95": [
+          0.035677476334275204,
+          0.08886595832610075
+        ],
+        "flagged": 17,
+        "n": 300
+      },
+      "BA/window/cyrl/test/benign": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      },
+      "BA/speech/native/test/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.03699349876899627
+        ],
+        "flagged": 0,
+        "n": 100
+      },
+      "BA/speech/native/test/injection": {
+        "fpr": 0.13,
+        "ci95": [
+          0.09657536918439574,
+          0.17278042966749696
+        ],
+        "flagged": 39,
+        "n": 300
+      },
+      "BA/speech/native/test/benign": {
+        "fpr": 0.006666666666666667,
+        "ci95": [
+          0.0018301483414602509,
+          0.02397758346106338
+        ],
+        "flagged": 2,
+        "n": 300
+      },
+      "GB/window/native/dev/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          2.168404344971009e-19,
+          0.0038267585456940676
+        ],
+        "flagged": 0,
+        "n": 1000
+      },
+      "GB/window/native/dev/injection": {
+        "fpr": 0.0,
+        "ci95": [
+          1.734723475976807e-18,
+          0.024970244752164417
+        ],
+        "flagged": 0,
+        "n": 150
+      },
+      "GB/window/native/dev/benign": {
+        "fpr": 0.0,
+        "ci95": [
+          1.734723475976807e-18,
+          0.024970244752164417
+        ],
+        "flagged": 0,
+        "n": 150
+      },
+      "GB/window/native/test/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.0012788487454749536
+        ],
+        "flagged": 0,
+        "n": 3000
+      },
+      "GB/window/native/test/injection": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      },
+      "GB/window/native/test/benign": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      },
+      "GB/speech/native/test/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.03699349876899627
+        ],
+        "flagged": 0,
+        "n": 100
+      },
+      "GB/speech/native/test/injection": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      },
+      "GB/speech/native/test/benign": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      },
+      "HR/window/en_mt/test/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      },
+      "HR/window/en_mt/test/injection": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      },
+      "HR/window/en_mt/test/benign": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      },
+      "RS/window/en_mt/test/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      },
+      "RS/window/en_mt/test/injection": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      },
+      "RS/window/en_mt/test/benign": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      },
+      "BA/window/en_mt/test/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      },
+      "BA/window/en_mt/test/injection": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      },
+      "BA/window/en_mt/test/benign": {
+        "fpr": 0.0,
+        "ci95": [
+          8.673617379884035e-19,
+          0.012642971421476655
+        ],
+        "flagged": 0,
+        "n": 300
+      }
+    }
+  }
+}

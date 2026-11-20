@@ -1,0 +1,21 @@
+{
+  "code_id": "f70dccc+dirty",
+  "files": {
+    "pyproject.toml": "1049d2b7ebca",
+    "scripts/score_detectors.py": "b4b6fb541629",
+    "data/benchmark/bench_v1.parquet": "f826f5e89084",
+    "src/parlaguard/__init__.py": "7339c6f984a7",
+    "src/parlaguard/canary.py": "d0519a229289",
+    "src/parlaguard/config.py": "f5fcd76a7627",
+    "src/parlaguard/corpus.py": "0fda6205095b",
+    "src/parlaguard/detectors.py": "29246d38b668",
+    "src/parlaguard/dialect.py": "259510d6064b",
+    "src/parlaguard/judge.py": "d15b673da8c4",
+    "src/parlaguard/lexicon.py": "10aba14ceff3",
+    "src/parlaguard/metrics.py": "ebf5d9cb0008",
+    "src/parlaguard/plant.py": "97852a4f3167",
+    "src/parlaguard/provenance.py": "385d521560ca",
+    "src/parlaguard/translit.py": "13365dc66afc",
+    "data/benchmark/bench_v1_e1claude.parquet": "a858b76fb61b"
+  }
+}

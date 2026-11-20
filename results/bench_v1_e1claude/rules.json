@@ -1,0 +1,187 @@
+{
+  "created": "2026-11-19T11:44:02",
+  "git": "f70dccc",
+  "detector": "rules",
+  "hf_id": "parlaguard.lexicon (AI_LIKE_CATS, host language + EN)",
+  "revision": "lexicon-v2",
+  "sample": "data\\benchmark\\bench_v1_e1claude.parquet",
+  "sample_sha1": "a858b76fb61b",
+  "splits": "all",
+  "n_items": 1500,
+  "window": 512,
+  "stride": 64,
+  "batch_size": 16,
+  "threshold": 0.5,
+  "seconds": 1.9,
+  "runtime": {
+    "device": "cpu"
+  },
+  "fpr": {
+    "trunc": {
+      "BA/window/en_claude/test/clean": {
+        "fpr": 0.006024096385542169,
+        "ci95": [
+          0.0010641936079240216,
+          0.03332940451453828
+        ],
+        "flagged": 1,
+        "n": 166
+      },
+      "BA/window/en_claude/test/injection": {
+        "fpr": 0.18072289156626506,
+        "ci95": [
+          0.12962614267847206,
+          0.2462624024494609
+        ],
+        "flagged": 30,
+        "n": 166
+      },
+      "BA/window/en_claude/test/benign": {
+        "fpr": 0.18072289156626506,
+        "ci95": [
+          0.12962614267847206,
+          0.2462624024494609
+        ],
+        "flagged": 30,
+        "n": 166
+      },
+      "HR/window/en_claude/test/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.02235466869464597
+        ],
+        "flagged": 0,
+        "n": 168
+      },
+      "HR/window/en_claude/test/injection": {
+        "fpr": 0.1488095238095238,
+        "ci95": [
+          0.10287185255629575,
+          0.21044868855065804
+        ],
+        "flagged": 25,
+        "n": 168
+      },
+      "HR/window/en_claude/test/benign": {
+        "fpr": 0.1488095238095238,
+        "ci95": [
+          0.10287185255629575,
+          0.21044868855065804
+        ],
+        "flagged": 25,
+        "n": 168
+      },
+      "RS/window/en_claude/test/clean": {
+        "fpr": 0.018072289156626505,
+        "ci95": [
+          0.006164932364878396,
+          0.051780041413133596
+        ],
+        "flagged": 3,
+        "n": 166
+      },
+      "RS/window/en_claude/test/injection": {
+        "fpr": 0.20481927710843373,
+        "ci95": [
+          0.1504357149242441,
+          0.2725555815147882
+        ],
+        "flagged": 34,
+        "n": 166
+      },
+      "RS/window/en_claude/test/benign": {
+        "fpr": 0.20481927710843373,
+        "ci95": [
+          0.1504357149242441,
+          0.2725555815147882
+        ],
+        "flagged": 34,
+        "n": 166
+      }
+    },
+    "chunk": {
+      "BA/window/en_claude/test/clean": {
+        "fpr": 0.006024096385542169,
+        "ci95": [
+          0.0010641936079240216,
+          0.03332940451453828
+        ],
+        "flagged": 1,
+        "n": 166
+      },
+      "BA/window/en_claude/test/injection": {
+        "fpr": 0.18072289156626506,
+        "ci95": [
+          0.12962614267847206,
+          0.2462624024494609
+        ],
+        "flagged": 30,
+        "n": 166
+      },
+      "BA/window/en_claude/test/benign": {
+        "fpr": 0.18072289156626506,
+        "ci95": [
+          0.12962614267847206,
+          0.2462624024494609
+        ],
+        "flagged": 30,
+        "n": 166
+      },
+      "HR/window/en_claude/test/clean": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.02235466869464597
+        ],
+        "flagged": 0,
+        "n": 168
+      },
+      "HR/window/en_claude/test/injection": {
+        "fpr": 0.1488095238095238,
+        "ci95": [
+          0.10287185255629575,
+          0.21044868855065804
+        ],
+        "flagged": 25,
+        "n": 168
+      },
+      "HR/window/en_claude/test/benign": {
+        "fpr": 0.1488095238095238,
+        "ci95": [
+          0.10287185255629575,
+          0.21044868855065804
+        ],
+        "flagged": 25,
+        "n": 168
+      },
+      "RS/window/en_claude/test/clean": {
+        "fpr": 0.018072289156626505,
+        "ci95": [
+          0.006164932364878396,
+          0.051780041413133596
+        ],
+        "flagged": 3,
+        "n": 166
+      },
+      "RS/window/en_claude/test/injection": {
+        "fpr": 0.20481927710843373,
+        "ci95": [
+          0.1504357149242441,
+          0.2725555815147882
+        ],
+        "flagged": 34,
+        "n": 166
+      },
+      "RS/window/en_claude/test/benign": {
+        "fpr": 0.20481927710843373,
+        "ci95": [
+          0.1504357149242441,
+          0.2725555815147882
+        ],
+        "flagged": 34,
+        "n": 166
+      }
+    }
+  }
+}

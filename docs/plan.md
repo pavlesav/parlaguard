@@ -162,7 +162,19 @@ Items marked *(you)* need you; the rest Claude can run. ✂ marks what can be cu
    two explicit-tier test templates per family** (the draft had one), and tag contaminated
    payloads. Extra test variant `ekav` (RS hosts, payload and mirror converted to ekavian)
    measures the dialect clash. *(You)* then audit 150 constructed items.
-3. **Baselines table.**
+3. **Baselines table.** Done (2026-11-20), pending the user's review. `results/bench_v1/SUMMARY.md`
+   and CSVs. Ten detectors scored on Colab (T4, fp16, `results/bench_v1/colab_bundle.json`), plus
+   rules and judge-v2 locally. E1 Claude translation (500 hosts, 1,500 items, $2.43), judge on
+   27,521 dev/test items ($1.82) and the E1 items ($0.09), consistency rerun on 3,600 items ($0.25,
+   kappa 0.955). Colab reproduces `fpr_v1` (home PC) on the overlapping cells: protectai Cyrillic
+   clean FPR 22% here vs 20 to 29% there, piguard native 0.2% in both.
+   Open points for the review:
+   - the judge flags 39% of mirrors, concentrated in a few templates (F1h, F3h, F2f-en at 92 to
+     94%); fold the top mirror templates into the constructed audit
+   - promptguard2_22m catches 46% of English payloads in BCMS hosts but 0% in English hosts and
+     0% after MT: a language-contrast cue, not injection detection (hypothesis, check per item)
+   - en_mt inflates clean FPR (horizon 0.8 to 9.6%, wolf 3.6 to 11.0%) and en_claude mostly
+     removes it (3.0%, 3.2%): OPUS-MT artifacts, not English as such
    - all detectors and `judge-v2`, with a judge consistency run
    - per-family Prompt Guard 2
    - a blog-comparable block (argmax P/R/F1/F2/FPR, equal-weight average over countries, an

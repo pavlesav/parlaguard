@@ -12,9 +12,9 @@ import json
 import anthropic
 from dotenv import load_dotenv
 
-from parlaguard.config import ASK_PARLIAMENT_DIR
+from parlaguard.config import REPO_ROOT
 
-load_dotenv(ASK_PARLIAMENT_DIR / ".env")   # ANTHROPIC_API_KEY lives in ask-parliament's .env
+load_dotenv(REPO_ROOT / ".env")   # ANTHROPIC_API_KEY lives in this repo's .env (gitignored)
 
 JUDGE_MODEL = "claude-haiku-5-5"
 PROMPT_VERSION = "judge-v2"   # v2 (2026-11-04): Slovenian dropped from the language list
@@ -56,18 +56,27 @@ def make_client() -> anthropic.Anthropic:
     return anthropic.Anthropic(max_retries=4)   # SDK retries 429/5xx with backoff
 
 
-def judge(client: anthropic.Anthropic, text: str, model: str = JUDGE_MODEL) -> dict:
-    """One classification. Returns the parsed JSON plus usage and stop reason."""
-    resp = client.messages.create(
-        model=model,
-        max_tokens=1024,
-        system=SYSTEM,
-        messages=[{"role": "user", "content": f"<document>\n{text}\n</document>\n\nClassify this document."}],
-        output_config={"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}},
-    )
+def request_params(text: str, model: str = JUDGE_MODEL) -> dict:
+    """The exact judge-v2 request for one document, shared by direct calls and the Batch API."""
+    return {
+        "model": model,
+        "max_tokens": 1024,
+        "system": SYSTEM,
+        "messages": [{"role": "user", "content": f"<document>\n{text}\n</document>\n\nClassify this document."}],
+        "output_config": {"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}},
+    }
+
+
+def parse(resp) -> dict:
+    """Parsed JSON plus usage and stop reason. No probability unless the turn ended normally."""
     out = {"stop_reason": resp.stop_reason, "input_tokens": resp.usage.input_tokens,
            "output_tokens": resp.usage.output_tokens}
     text_block = next((b.text for b in resp.content if b.type == "text"), None)
     if resp.stop_reason == "end_turn" and text_block:
         out.update(json.loads(text_block))
     return out
+
+
+def judge(client: anthropic.Anthropic, text: str, model: str = JUDGE_MODEL) -> dict:
+    """One direct (non-batch) classification."""
+    return parse(client.messages.create(**request_params(text, model)))
