@@ -1,0 +1,45 @@
+{
+  "created": "2026-11-20T13:46:25",
+  "git": "e9e3642",
+  "script": "scripts/train_own.py",
+  "sample": "bench_v1",
+  "seed": 20261027,
+  "C": {
+    "win": 10.0,
+    "sent": 10.0
+  },
+  "dev_pr_auc_grid": {
+    "win_C0.1": 0.7989616763712682,
+    "win_C1.0": 0.8277205789633584,
+    "win_C10.0": 0.8380702958820009,
+    "win_C100.0": 0.8194851557855137,
+    "sent_C0.1": 0.937588996385164,
+    "sent_C1.0": 0.941895034454184,
+    "sent_C10.0": 0.9527849147179204,
+    "sent_C100.0": 0.934516028737458
+  },
+  "embeddings": {
+    "model": "BAAI/bge-m3",
+    "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+    "sample_sha1": "f826f5e89084",
+    "pooling": "cls, l2-normalised",
+    "git": "e9e3642+dirty+colab"
+  },
+  "stacker": "LogisticRegression(C=1) on [logit win, logit sent, rules], GroupKFold(5) by text_id OOF",
+  "regimes": [
+    "main",
+    "loco_HR",
+    "loco_RS",
+    "loco_BA",
+    "loco_GB",
+    "lofo_F1",
+    "lofo_F2",
+    "lofo_F3",
+    "lofo_F4",
+    "lofo_F5",
+    "lofo_F6",
+    "lofo_F7",
+    "lowo_disguised"
+  ],
+  "seconds": 175.9
+}

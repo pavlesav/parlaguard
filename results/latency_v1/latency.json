@@ -1,0 +1,20 @@
+{
+  "created": "2026-11-20T14:53:05",
+  "git": "e9e3642",
+  "script": "scripts/latency.py",
+  "env": {
+    "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+    "machine": "AMD64",
+    "torch": "2.15.0+cpu",
+    "torch_threads": 4,
+    "transformers": "5.12.1",
+    "dtype": "float32"
+  },
+  "lengths": [
+    1200,
+    6000
+  ],
+  "n_texts": 10,
+  "warmup": 3,
+  "calls": 30
+}

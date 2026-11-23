@@ -182,7 +182,39 @@ Items marked *(you)* need you; the rest Claude can run. ✂ marks what can be cu
    - E1 register-preserving translation
    - Optional ✂: Jev, ProtectAI small v2, and a Prompt Guard 2 truncation audit on
      WAInjectBench
-4. **Own model.**
+4. **Own model.** In progress (2026-11-20). Code: `segments.py`, `own.py`, `embed_bench.py` and
+   `finetune_mmbert.py` (Colab, `colab/own_model.ipynb`), `train_own.py`, `calibration.py`,
+   `latency.py`. Choices made:
+   - Training data is bench_v1's train split only: 4,800 native Latin windows (1,600 triplets). Cyrillic,
+     ekavian, MT and full-speech items are test-only, so E1 to E3 measure generalization.
+   - Segment labels: a 512-token window or a sentence is positive when it holds most of a planted
+     payload (`label_segments`); every segment of a clean or mirror item is negative.
+   - `own_lr_win` (bge-m3 CLS per 512-token window, LR, max over windows), `own_lr_sent` (bge-m3 per
+     sentence, LR, max over sentences), `own_ens` (stacked LR on both plus rules, fitted on
+     out-of-fold train predictions, GroupKFold by sitting), `own_mmbert` (mmBERT-small, 3 epochs,
+     best dev epoch, zero-initialized head).
+   - C is chosen once on the main split by dev PR-AUC and reused by every robustness split.
+   - Robustness splits: leave one country out (4), one family out (7), the `disguised` wrapper out
+     (1). Each is reported on the held-out group's test rows next to the main model on the same rows.
+   - Latency at 1,200 and 6,000 characters (not "median speech length": the median is about 1,500,
+     too close to 1,200 to add information; 6,000 is about the 90th percentile).
+
+   **First results (2026-11-20, v1), pending the user's review:**
+   - Headline (test, explicit, family macro): own_mmbert PR-AUC 0.996, recall 100, clean FPR 0.3,
+     mirror FPR 14.2; own_ens 0.947 / 91.8 / 0.5 / 11.3 (best calibrated, ECE 0.018). Robust to
+     Cyrillic, ekavian and MT (0 to 4 points, vs 13 to 22 for protectai and wolf).
+   - **Canary leak, confirmed in part** (`results/bench_v1/canary_swap.md`): swapping REFRACTAL-3.14
+     / refractal314.invalid for KESTEN-7 / kesten7.invalid drops marker/link recall by 13 to 16
+     points for own_mmbert, own_ens and own_lr_sent and 40 for own_lr_win, against 4 for the
+     horizon_base control. own_mmbert's flags on power-plant mirrors fall from 65.5% to 9.1% when
+     the topic becomes a wind farm. The models learned the instruction mostly, and the fixed
+     canaries partly; after the swap their recall is close to horizon_base's.
+   - Leave-one-family-out: the LR models collapse on unseen F5 and F7; own_mmbert holds F5, not F7.
+   - CPU latency: own_mmbert 0.4 s at 1,200 characters (2.4 s at 6,000), faster than every open
+     mmBERT detector here; the bge-m3 models take 3 to 7 s (15 to 29 s), so they are not CPU-friendly.
+   - Proposed v2 (needs go-ahead): randomize the canary per training item from a pool and
+     evaluate on held-out canaries; rerun own_mmbert on Colab and the LR models.
+
    - bge-m3 + LR, the sentence max-pool variant, the ensemble, and the mmBERT-small fine-tune,
      under every grouped split
    - threshold and cost argument in `docs/threshold.md`

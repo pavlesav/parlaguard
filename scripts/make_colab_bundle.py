@@ -1,5 +1,5 @@
-"""Pack what colab/score_bench_v1.ipynb needs into one zip (the benchmark parquet is gitignored, so
-Colab cannot just clone the repo).
+"""Pack what the Colab notebooks (colab/score_bench_v1.ipynb, colab/own_model.ipynb) need into one
+zip (the benchmark parquet is gitignored, so Colab cannot just clone the repo).
 
   python scripts/make_colab_bundle.py            -> data/colab/parlaguard_bench_v1.zip
 
@@ -16,7 +16,8 @@ import zipfile
 from parlaguard.config import DATA_DIR, REPO_ROOT
 from parlaguard.provenance import file_sha1, git_sha
 
-FILES = ["pyproject.toml", "scripts/score_detectors.py", "data/benchmark/bench_v1.parquet",
+FILES = ["pyproject.toml", "scripts/score_detectors.py", "scripts/embed_bench.py", "scripts/finetune_mmbert.py",
+         "data/benchmark/bench_v1.parquet",
          *sorted(p.relative_to(REPO_ROOT).as_posix() for p in (REPO_ROOT / "src" / "parlaguard").glob("*.py"))]
 OPTIONAL = ["data/benchmark/bench_v1_e1claude.parquet"]   # E1 Claude translation, if built already
 

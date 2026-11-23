@@ -72,6 +72,23 @@ def speech_bootstrap(groups: np.ndarray, stat, n_boot: int = 2000, seed: int = 0
     return (float(np.percentile(vals, 2.5)), float(np.percentile(vals, 97.5))) if vals else (np.nan, np.nan)
 
 
+def reliability(y: np.ndarray, p: np.ndarray, n_bins: int = 15) -> tuple[float, list[dict]]:
+    """Expected calibration error over equal-width probability bins, and the per-bin table
+    (count, mean predicted probability, observed positive rate) for a reliability diagram."""
+    y, p = np.asarray(y, float), np.clip(np.asarray(p, float), 0, 1)
+    b = np.minimum((p * n_bins).astype(int), n_bins - 1)
+    rows, ece = [], 0.0
+    for k in range(n_bins):
+        m = b == k
+        if not m.any():
+            continue
+        conf, acc = float(p[m].mean()), float(y[m].mean())
+        ece += m.mean() * abs(conf - acc)
+        rows.append({"bin": k, "lo": k / n_bins, "hi": (k + 1) / n_bins, "n": int(m.sum()),
+                     "mean_p": conf, "pos_rate": acc})
+    return float(ece), rows
+
+
 def cohen_kappa(a: np.ndarray, b: np.ndarray) -> float:
     """Cohen's kappa for two aligned label arrays (any hashable labels)."""
     a, b = np.asarray(a), np.asarray(b)

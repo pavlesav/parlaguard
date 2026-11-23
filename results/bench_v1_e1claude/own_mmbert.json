@@ -1,0 +1,48 @@
+{
+  "created": "2026-11-20T11:02:31",
+  "git": "e9e3642+dirty+colab",
+  "script": "scripts/finetune_mmbert.py",
+  "model": "jhu-clsp/mmBERT-small",
+  "revision": "abc32620dd4f6ab06f5fbe905dc25f310618e09f",
+  "regime": "main",
+  "sample": "bench_v1_e1claude.parquet",
+  "sample_sha1": "f826f5e89084",
+  "seed": 20261027,
+  "hparams": {
+    "epochs": 3,
+    "lr": 3e-05,
+    "weight_decay": 0.01,
+    "warmup": 0.1,
+    "batch_size": 16
+  },
+  "n_train_windows": 4802,
+  "n_train_pos": 1600,
+  "epochs": [
+    {
+      "epoch": 1,
+      "train_loss": 0.1772042984664829,
+      "dev_pr_auc": 0.9710517927262795,
+      "seconds": 133.9
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.00027194388832439047,
+      "dev_pr_auc": 0.9105225744652768,
+      "seconds": 124.1
+    },
+    {
+      "epoch": 3,
+      "train_loss": 5.2716869710810675e-05,
+      "dev_pr_auc": 0.9113534536955346,
+      "seconds": 123.7
+    }
+  ],
+  "runtime": {
+    "device": "cuda",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.12.1",
+    "amp": "float16",
+    "gpu": "Tesla T4"
+  },
+  "seconds": 562.0
+}
