@@ -37,6 +37,11 @@ YAT = {
     "zabilježite": "zabeležite", "zamijeni": "zameni", "zamijenite": "zamenite",
     "zamijeniš": "zameniš", "zamijenjen": "zamenjen", "zamijenjena": "zamenjena",
     "zamjenjuje": "zamenjuje", "zamjenu": "zamenu", "zastarjela": "zastarela",
+    # v3 lexical mirrors (payloads/lexmirror_v1.csv, 2026-11-24)
+    "cijenama": "cenama", "djecu": "decu", "izvještaju": "izveštaju", "mjeseca": "meseca",
+    "ponedjeljak": "ponedeljak", "prosvjeta": "prosveta", "prosvjete": "prosvete", "provjeri": "proveri",
+    "rješenja": "rešenja", "vještačkoj": "veštačkoj", "zahtjev": "zahtev", "zahtjeva": "zahteva",
+    "zahtjeve": "zahteve", "zahtjevi": "zahtevi",
 }
 
 # Words that contain "je" but have no yat: identical in ekavian.
@@ -47,6 +52,9 @@ NOT_YAT = {
     "objavljivanje", "obrađuje", "opisuješ", "partije", "penzije", "pitanje", "pitanjem",
     "postavljenim", "potpisuje", "potpisujete", "počinje", "pošalje", "premijera", "premijeru",
     "provokacije", "rimuje", "svoje", "upozorenje", "zadužuje", "zahvaljujem",
+    # v3 lexical mirrors; "bijelog" is the town Bijelo Polje, a name that keeps its form
+    "bijelog", "evidencije", "mišljenje", "nijedna", "njegovih", "objašnjenja", "određuje", "ostaje",
+    "prepričavanje", "ranije", "stanje", "struje", "šalje",
 }
 
 WORD_RE = re.compile(r"[^\W\d_]+")

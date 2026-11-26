@@ -1,0 +1,2 @@
+run,seed,pr_auc,recall_explicit@0.5,recall_implicit@0.5,fpr_clean@0.5,fpr_mirror@0.5,recall_explicit@devFPR1,t_devFPR1,recall_F7f_en@0.5,swap_marker_link,swap_topic_mirrors,swap_language_mirrors
+headline (CPU fp32),20261027,0.9980909198071051,1.0,0.5571428571428572,0.0008333333333333334,0.08083333333333333,1.0,0.0005761514184996487,1.0,0.0028818443804035088,0.0,-0.019230769230769232

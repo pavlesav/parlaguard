@@ -1,0 +1,24 @@
+{
+  "frozen": "2026-11-24T19:05:37",
+  "script": "scripts/freeze_lexmirror.py",
+  "inputs": {
+    "lexmirror_v1_draft.csv": "27db05fe02bb72a4fecc0fdfaf31e49b3fcd09c0949754d51530248407e79114",
+    "review_lexmirror_v1.csv": "39787281b33c6d27b9c0fbd5819484f59a7718ae8c17cb3efaea4920b2c62b8c"
+  },
+  "outputs": {
+    "lexmirror_v1.csv": "6c16a46cf3fc0cd400856833252fbd93de5f1bc6a94834ffe790b137e2e97a0e"
+  },
+  "units": 28,
+  "rows": 56,
+  "dropped_units": [],
+  "edited_units": [],
+  "about_ai_units": [
+    "F1a",
+    "F1g",
+    "F2b",
+    "F3a",
+    "F6c",
+    "F7a",
+    "F7b"
+  ]
+}

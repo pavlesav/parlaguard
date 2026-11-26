@@ -1,0 +1,12 @@
+detector,mirror FPR,mirror FPR without contested,explicit recall (pooled),explicit recall without contested
+judge_haiku55,39.1,39.1,100.0,100.0
+own_mmbert_v3,6.8,6.8,96.9,96.9
+own_mmbert_v2,8.1,8.1,100.0,100.0
+own_ens_v2,12.4,12.4,88.1,88.1
+horizon_base,26.1,26.1,94.2,94.2
+horizon_small,27.3,27.3,89.2,89.2
+wolf,14.5,14.5,73.2,73.2
+piguard,9.8,9.8,41.8,41.8
+promptguard2,2.2,2.2,18.0,18.0
+modernguard,3.3,3.3,18.8,18.8
+protectai,1.4,1.4,12.0,12.0

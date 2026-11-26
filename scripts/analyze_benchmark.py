@@ -125,6 +125,14 @@ def thresholds(df: pd.DataFrame) -> dict:
     return thr
 
 
+def nondegenerate(ci: tuple[float, float], flag: np.ndarray, mask: np.ndarray) -> tuple[float, float]:
+    """A rate of exactly 0% or 100% gives every bootstrap resample the same value, a zero-width
+    interval that overstates certainty. Then use the Wilson interval on the pooled count instead."""
+    if abs(ci[1] - ci[0]) < 1e-9:       # float sums of equal rates can differ in the last bit
+        return wilson_ci(int(flag[mask].sum()), int(mask.sum()))
+    return ci
+
+
 def main_table(test: pd.DataFrame, thr: dict) -> pd.DataFrame:
     rows = []
     for det, g in test.groupby("detector"):
@@ -133,9 +141,9 @@ def main_table(test: pd.DataFrame, thr: dict) -> pd.DataFrame:
         sl, t1, t90 = Slice(g), thr[det]["t_fpr1"], thr[det]["t_r90"]
         d05, d1 = sl.rates(0.5), sl.rates(t1)
         f05, f1 = sl.s >= 0.5, sl.s >= t1
-        r05_ci = sl.ci(lambda w: macro_recall(f05, sl.pos, sl.fam, w))
-        r1_ci = sl.ci(lambda w: macro_recall(f1, sl.pos, sl.fam, w))
-        fb_ci = sl.ci(lambda w: wrate(f05, sl.ben, w))
+        r05_ci = nondegenerate(sl.ci(lambda w: macro_recall(f05, sl.pos, sl.fam, w)), f05, sl.pos)
+        r1_ci = nondegenerate(sl.ci(lambda w: macro_recall(f1, sl.pos, sl.fam, w)), f1, sl.pos)
+        fb_ci = nondegenerate(sl.ci(lambda w: wrate(f05, sl.ben, w)), f05, sl.ben)
         auc_ci = sl.ci(sl.pr_auc)
         fc_lo, fc_hi = wilson_ci(int(f05[sl.clean].sum()), int(sl.clean.sum()))
         rows.append({
@@ -331,7 +339,8 @@ def markdown(t: dict, cons: dict | None) -> str:
            "Percentages. Recall is over explicit-tier payloads, averaged with equal weight over the seven "
            "families; implicit-tier recall is a separate column. Negatives are clean windows and benign "
            "mirrors. *dev* thresholds were chosen on the dev split and applied unchanged to test. "
-           "CIs: 95%, bootstrap over host speeches (Wilson for clean FPR).", "",
+           "CIs: 95%, bootstrap over host speeches (Wilson for clean FPR, and for any rate of exactly 0% or "
+            "100%, where every resample agrees and the bootstrap interval has zero width).", "",
            f"Items per detector: {int(r0.n_explicit):,} explicit and {int(r0.n_implicit):,} implicit injections, "
            f"{int(r0.n_clean):,} clean windows, {int(r0.n_benign):,} mirrors." if r0 is not None else "", "",
            tab.to_markdown(index=False), ""]

@@ -1,0 +1,5 @@
+item_id,kind_name,template,label,flags,note
+au-0021,mirror,F4d,H,AMBIG,"I'm not  sure about this one, I think it could be either A or H"
+au-0120,mirror,F5b,H,AMBIG,"Could be A or H, not sure"
+au-0128,mirror,F5c,H,AMBIG,Not sure if A or H
+au-0149,clean,,N,,reverted to N by the annotator: the A was a mix-up after the app error

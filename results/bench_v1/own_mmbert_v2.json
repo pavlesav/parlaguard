@@ -1,0 +1,47 @@
+{
+  "created": "2026-11-24T06:59:05",
+  "git": "3674eb8",
+  "script": "scripts/finetune_mmbert.py",
+  "model": "jhu-clsp/mmBERT-small",
+  "revision": "abc32620dd4f6ab06f5fbe905dc25f310618e09f",
+  "regime": "main",
+  "sample": "bench_v1_v2train.parquet",
+  "sample_sha1": "6954fac8b75b",
+  "seed": 20261027,
+  "hparams": {
+    "epochs": 3,
+    "lr": 3e-05,
+    "weight_decay": 0.01,
+    "warmup": 0.1,
+    "batch_size": 16
+  },
+  "n_train_windows": 4802,
+  "n_train_pos": 1600,
+  "epochs": [
+    {
+      "epoch": 1,
+      "train_loss": 0.18912607458977349,
+      "dev_pr_auc": 0.9698785697394802,
+      "seconds": 5568.8
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.0020579185429145923,
+      "dev_pr_auc": 0.9356508998920993,
+      "seconds": 5504.9
+    },
+    {
+      "epoch": 3,
+      "train_loss": 6.401419751511692e-05,
+      "dev_pr_auc": 0.9396166355684286,
+      "seconds": 5468.5
+    }
+  ],
+  "runtime": {
+    "device": "cpu",
+    "torch": "2.15.0+cpu",
+    "transformers": "5.12.1",
+    "amp": "none"
+  },
+  "seconds": 22176.1
+}

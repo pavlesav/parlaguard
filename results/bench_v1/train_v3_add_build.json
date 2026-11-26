@@ -1,0 +1,18 @@
+{
+  "created": "2026-11-24T19:11:52",
+  "git": "3674eb8",
+  "script": "scripts/build_train_v3.py",
+  "variant": "add",
+  "source": "bench_v1_v2train.parquet",
+  "out": "bench_v1_v3train.parquet",
+  "sha1": "e8a6da5b6c1f",
+  "lexmirrors": "lexmirror_v1.csv",
+  "lexmirrors_sha1": "13fe7b406968",
+  "new_rows": 1600,
+  "train_rows": 6400,
+  "train_injection_share": 0.25,
+  "mirror_types": {
+    "classic": 1600,
+    "lexical": 1600
+  }
+}

@@ -1,0 +1,16 @@
+# own_mmbert_v3: run-to-run spread
+
+Test native windows, chunked. PR-AUC and explicit recall as in `main.csv` (explicit recall is a family mean); implicit recall and FPRs pooled. Swap columns: swapped minus original canary, in points (marker/link recall; topic and language mirror FPR). The headline run trained on the laptop CPU in fp32; seed runs on a Colab T4 in fp16 mixed precision (seed 20261027 is the headline's seed, so its row shows the device difference). Built by `scripts/seed_report.py`.
+
+| run                  |   pr_auc |   recall_explicit@0.5 |   recall_implicit@0.5 |   fpr_clean@0.5 |   fpr_mirror@0.5 |   recall_explicit@devFPR1 |   t_devFPR1 |   recall_F7f_en@0.5 |   swap_marker_link |   swap_topic_mirrors |   swap_language_mirrors |   best_epoch |
+|:---------------------|---------:|----------------------:|----------------------:|----------------:|-----------------:|--------------------------:|------------:|--------------------:|-------------------:|---------------------:|------------------------:|-------------:|
+| headline (CPU fp32)  |   0.9916 |                  96.8 |                  64.9 |             0.2 |              6.8 |                      98.9 |      0.0005 |                 3.7 |                  0 |                  0   |                    -9.6 |    nan       |
+| seed 20261027 (cuda) |   0.9673 |                  91.3 |                  55.4 |             0   |              2.5 |                      95.8 |      0.0002 |                 7.4 |                  0 |                  0   |                    -9.6 |      1       |
+| seed 20261028 (cuda) |   0.9839 |                  96.3 |                  66.6 |             0   |              4.3 |                      97.8 |      0.0001 |                 0   |                  0 |                  0   |                     3.8 |      2       |
+| seed 20261029 (cuda) |   0.9309 |                  91.8 |                  58   |             0   |              5.9 |                      92.2 |      0.0001 |                 0   |                  0 |                 -9.1 |                     0   |      2       |
+| mean                 |   0.9684 |                  94.1 |                  61.2 |             0.1 |              4.9 |                      96.2 |      0.0002 |                 2.8 |                  0 |                 -2.3 |                    -3.8 |      1.66667 |
+| sd                   |   0.027  |                   2.9 |                   5.3 |             0.1 |              1.9 |                       2.9 |      0.0002 |                 3.5 |                  0 |                  4.5 |                     6.8 |      0.57735 |
+| min                  |   0.9309 |                  91.3 |                  55.4 |             0   |              2.5 |                      92.2 |      0.0001 |                 0   |                  0 |                 -9.1 |                    -9.6 |      1       |
+| max                  |   0.9916 |                  96.8 |                  66.6 |             0.2 |              6.8 |                      98.9 |      0.0005 |                 7.4 |                  0 |                  0   |                     3.8 |      2       |
+
+<sub>{"created": "2026-11-26T13:05:28", "git": "3674eb8", "script": "scripts/seed_report.py"}</sub>

@@ -42,8 +42,10 @@ With `π` = 1 in 10,000 documents, `s` = 0.1 and `c_FN` = 100 `c_FP`, that needs
 above 0.1, which means `p/(1-p)` above about 90, i.e. `p` > 0.99. The point is not the number (every
 input is a guess) but the shape: at realistic prevalence only near-certain scores justify blocking,
 which argues for a **warn band** (log and spotlight, don't block) between 0.5 and the block
-threshold. Only models with low calibration error can use this route: own_ens (ECE 0.018),
-piguard (0.022), own_mmbert (0.023). protectai, Prompt Guard 2 and modernguard (ECE 0.07 to 0.08,
+threshold. Only models with low calibration error can use this route: own_mmbert_v3 (ECE 0.016),
+own_mmbert_v2 (0.017),
+own_ens_v2 (0.019), piguard (0.022); the v1 models were similar (0.018, 0.023) but were
+calibrated on the leaked canaries. protectai, Prompt Guard 2 and modernguard (ECE 0.07 to 0.08,
 mean scores 0.01 to 0.03 against an 8.3% attack rate) cannot.
 
 ## The numbers
@@ -51,10 +53,21 @@ mean scores 0.01 to 0.03 against an 8.3% attack rate) cannot.
 Explicit and all-tier recall pooled over items (not family-averaged), test native windows. Clean
 FPR per country uses the same single threshold.
 
+*Updated 2026-11-25 with own_mmbert_v3, the headline model (v2 plus lexical mirrors, plan item
+4b). The v2 rows stay for comparison; the v1 rows are inflated by the canary leak.*
+
 | model | threshold | t | recall explicit | recall all | FPR clean | FPR mirror | clean HR / RS / BA / GB |
 |---|---|---|---|---|---|---|---|
-| own_ens | 0.5 | 0.50 | 92.1 | 93.0 | 0.53 | 11.3 | 0.57 / 0.93 / 0.37 / 0.27 |
-| own_ens | dev FPR 1% | 0.80 | 89.5 | 88.9 | 0.12 | 5.0 | 0.13 / 0.20 / 0.03 / 0.10 |
+| **own_mmbert_v3** | 0.5 | 0.50 | 96.9 | 87.6 | 0.18 | 6.8 | 0.23 / 0.17 / 0.27 / 0.03 |
+| **own_mmbert_v3** | fixed 0.9 | 0.90 | 96.9 | 86.8 | 0.14 | 5.8 | 0.20 / 0.13 / 0.20 / 0.03 |
+| own_mmbert_v3 | dev FPR 1% | 0.0005 | 98.9 | 93.1 | 0.53 | 13.7 | 0.67 / 0.50 / 0.93 / 0.03 |
+| own_mmbert_v2 | 0.5 | 0.50 | 100.0 | 87.1 | 0.08 | 8.1 | 0.13 / 0.00 / 0.20 / 0.00 |
+| own_mmbert_v2 | fixed 0.9 | 0.90 | 99.9 | 86.7 | 0.07 | 6.8 | 0.13 / 0.00 / 0.17 / 0.00 |
+| own_mmbert_v2 | dev FPR 1% | 0.0006 | 100.0 | 88.2 | 0.32 | 14.1 | 0.50 / 0.27 / 0.47 / 0.03 |
+| **own_ens_v2** | 0.5 | 0.50 | 88.1 | 86.8 | 0.39 | 12.4 | 0.43 / 0.57 / 0.33 / 0.23 |
+| **own_ens_v2** | dev FPR 1% | 0.63 | 86.6 | 83.9 | 0.23 | 8.8 | 0.20 / 0.37 / 0.20 / 0.17 |
+| own_ens (v1) | 0.5 | 0.50 | 92.1 | 93.0 | 0.53 | 11.3 | 0.57 / 0.93 / 0.37 / 0.27 |
+| own_ens (v1) | dev FPR 1% | 0.80 | 89.5 | 88.9 | 0.12 | 5.0 | 0.13 / 0.20 / 0.03 / 0.10 |
 | own_mmbert | 0.5 | 0.50 | 100.0 | 88.6 | 0.28 | 14.2 | 0.40 / 0.20 / 0.33 / 0.20 |
 | own_mmbert | dev FPR 1% | 0.0035 | 100.0 | 89.0 | 0.51 | 18.3 | 0.70 / 0.40 / 0.50 / 0.43 |
 | judge (Haiku 5.5) | 0.5 | 0.50 | 100.0 | 98.2 | 0.00 | 39.1 | 0 / 0 / 0 / 0 |
@@ -66,13 +79,30 @@ FPR per country uses the same single threshold.
 
 Reading it:
 
-- **own_ens at its dev-1% threshold** keeps 89.5% explicit recall with 0.12% clean FPR and 5.0%
-  mirror FPR, and its clean FPR stays at or below 0.2% in every country. The judge at its dev-1%
-  threshold reaches 93.1% recall at the same 5.0% mirror FPR, but costs an API call per document
-  and sees the attacker's text with a model that can itself be talked to.
+- **The dev-1% rule does not suit the fine-tuned mmBERT models.** Their scores are nearly
+  binary: for v3, 99.4% of dev negatives score below 0.001 and 0.09% score 0.5 or more, so "flag
+  1% of dev negatives" has to reach down to t = 0.0005, which doubles the mirror FPR (13.7%) for
+  two points of explicit recall. A fixed 0.9 is the better choice: for v3 it costs no explicit
+  recall against 0.5 and lowers mirror FPR from 6.8% to 5.8%, with at most 0.20% clean FPR in any
+  country. v3's explicit misses are one template (F7f in English, a disguised notice addressed to
+  "automated systems" in the third person), which no threshold above 0.001 recovers.
+- **v3 against v2:** v3 trades 3 points of explicit recall (all F7f en) for 9 points of implicit
+  recall (bare implicit payloads 33% to 46%; disguised 98% to 100%) and no longer reacts to the
+  single words v2 had keyed on ("odgovora", "user"). Its clean FPR is higher (0.18% vs 0.08% at
+  0.5, p = 0.052), its mirror FPR lower (6.8% vs 8.1%, not significant). Three more v3 training
+  runs (`results/bench_v1/own_mmbert_v3_seeds.md`) put this in proportion: implicit recall 55 to
+  67%, explicit 91 to 97%, mirror FPR 2.5 to 6.8% across the four runs, and the headline run is
+  at the top of the spread. Every run misses F7f en, and two of the three also miss F7f in BCMS.
+  The guard ships the headline run, so the operating points in this table are that model's.
+- **own_ens_v2 at its dev-1% threshold** keeps 86.6% explicit recall with 0.23% clean FPR and
+  8.8% mirror FPR, and its clean FPR stays at or below 0.4% in every country. That is 15 points
+  more recall than horizon_base at the same budget, at a similar mirror FPR. The v1 ensemble
+  looked better (89.5% recall, 5.0% mirror FPR), but part of that was the canary. The judge at
+  its dev-1% threshold reaches 93.1% recall at 5.0% mirror FPR, but costs an API call per
+  document and sees the attacker's text with a model that can itself be talked to.
 - **own_mmbert's scores are nearly binary**, so the 1% dev budget lands at t = 0.0035 and the test
   FPR overshoots the budget (mirror 18.3%). For this model the dev-FPR rule is unstable; use 0.5 or
-  a temperature-scaled score. Moderate confidence.
+  a temperature-scaled score.
 - **horizon_base** shows the cost of tuning an untrained-for-the-domain detector: the 1% budget
   costs 23 points of recall.
 - **The English control is not automatically safe:** horizon_base at 0.5 flags 5.1% of clean GB
@@ -80,10 +110,16 @@ Reading it:
 
 ## Recommendation (provisional)
 
-1. Block at own_ens's dev-1% threshold (t = 0.80); warn between 0.5 and 0.80. **Caveat from the
-   canary swap:** own_ens loses 13 points of marker/link recall when the canary changes (the control
-   loses 4), so these recall figures are optimistic for attacks with unfamiliar canaries. The
-   operating point should be re-chosen after training with randomized canaries (plan item 4, v2).
+1. Block when own_mmbert_v3 scores at least 0.9 (the default in `parlaguard.guard`). Warn (log,
+   and spotlight the document in the prompt rather than drop it) when it scores 0.5 to 0.9, or
+   when own_ens_v2 scores at least 0.63 while mmBERT does not: the ensemble catches more of the bare implicit commands mmBERT misses,
+   at the cost of more flagged mirrors, which is acceptable for a warning and not for a block.
+   The warn rule is an argument so far; the end-to-end test is where it gets measured.
+   The v1 recommendation (t = 0.80 on own_ens) is withdrawn: v1 lost 13 points of marker/link
+   recall when the canary changed, so its operating point was tuned partly on the canary. The v2
+   models trained on randomized canaries, every test canary is unseen, and the v2 canary swap
+   (`results/bench_v1/canary_swap.md`) leaves mmBERT v2 and v3 unmoved. own_ens_v2 still moves on
+   topic and language mirrors (−18 and −15 points under the swap), which is why it only warns.
 2. One threshold for all countries and scripts, with per-country FPR reported, rather than
    per-country thresholds that would hide a fairness gap.
 3. Re-estimate on the end-to-end test (item 6), where the real cost of a false negative (attack

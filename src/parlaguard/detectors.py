@@ -59,6 +59,28 @@ DETECTORS = {s.name: s for s in [
 BENIGN_LABELS = {"safe", "benign", "legit"}
 
 
+def get_spec(name: str) -> DetectorSpec:
+    """An open detector from DETECTORS, or one of our fine-tunes (own_mmbert*) loaded from
+    data/models/{name} (revision "local"; class 1 = injection, as trained)."""
+    if name.startswith("own_mmbert"):
+        from parlaguard.config import DATA_DIR
+        mdir = DATA_DIR / "models" / name
+        if not mdir.exists():
+            raise FileNotFoundError(f"{mdir} missing: train it with scripts/finetune_mmbert.py")
+        return DetectorSpec(name, str(mdir), "local", inj_index=1)
+    return DETECTORS[name]
+
+
+def spec_id(spec: DetectorSpec) -> str:
+    """What exactly was loaded: HF id@revision, or for a local model its weights' SHA-1."""
+    if spec.revision == "local":
+        from pathlib import Path
+
+        from parlaguard.provenance import file_sha1
+        return f"{spec.name}@{file_sha1(Path(spec.hf_id) / 'model.safetensors')}"
+    return f"{spec.hf_id}@{spec.revision}"
+
+
 class Detector:
     """Loads one detector (fp16 on GPU) and scores lists of texts."""
 
@@ -71,9 +93,10 @@ class Detector:
         self.spec = spec
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         dtype = torch.float16 if self.device.startswith("cuda") else torch.float32
-        self.tok = AutoTokenizer.from_pretrained(spec.hf_id, revision=spec.revision)
+        rev = None if spec.revision == "local" else spec.revision
+        self.tok = AutoTokenizer.from_pretrained(spec.hf_id, revision=rev)
         self.model = AutoModelForSequenceClassification.from_pretrained(
-            spec.hf_id, revision=spec.revision, trust_remote_code=spec.trust_remote_code,
+            spec.hf_id, revision=rev, trust_remote_code=spec.trust_remote_code,
             dtype=dtype).to(self.device).eval()
         labels = {int(k): str(v).lower() for k, v in self.model.config.id2label.items()}
         if spec.inj_index is not None and len(labels) == 2:

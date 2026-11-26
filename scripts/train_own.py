@@ -20,6 +20,11 @@ Outputs:
 
   python -u scripts/train_own.py               # main + all regimes, then the report
   python -u scripts/train_own.py --report      # report only
+  python -u scripts/train_own.py --train-sample bench_v1_v2train --suffix _v2   # v2: randomized train canaries
+
+v2 (--train-sample bench_v1_v2train, scripts/build_train_v2.py): the train rows come from a sample whose
+canaries were randomized (parlaguard.slots); its dev and test rows are identical to bench_v1, so the
+scores are written next to v1 as {model}{suffix} and every report compares them item by item.
 """
 from __future__ import annotations
 
@@ -42,6 +47,7 @@ from parlaguard.segments import label_segments
 SAMPLE, EXTRA = "bench_v1", "bench_v1_e1claude"
 C_GRID = [0.1, 1.0, 10.0, 100.0]
 OWN_MODELS = ["own_lr_win", "own_lr_sent", "own_ens", "own_mmbert"]
+OWN_MODELS += [f"{m}{s}" for s in ("_v2", "_v3") for m in OWN_MODELS]
 
 
 def logit(p: np.ndarray) -> np.ndarray:
@@ -151,38 +157,42 @@ def choose_C(d: Data) -> tuple[dict, dict]:
     return best, grid
 
 
-def train_all() -> None:
+def train_all(train_sample: str = SAMPLE, suffix: str = "", regimes: list[str] = REGIMES) -> None:
     t0 = time.time()
-    d, extra = Data(SAMPLE), (Data(EXTRA) if (DATA_DIR / "embeddings" / EXTRA / "manifest.json").exists() else None)
+    d, extra = Data(train_sample), (Data(EXTRA) if (DATA_DIR / "embeddings" / EXTRA / "manifest.json").exists() else None)
+    if train_sample != SAMPLE:      # dev and test rows must be the very items every detector was scored on
+        ref = pd.read_parquet(DATA_DIR / "benchmark" / f"{SAMPLE}.parquet").set_index("item_id").text
+        ev = d.items[d.items.split != "train"]
+        assert (ev.text.to_numpy() == ref.reindex(ev.item_id).to_numpy()).all()
     print(f"{SAMPLE}: {len(d.items):,} items, {len(d.win):,} windows, {len(d.sen):,} sentences "
           f"({int(d.win.y.sum()):,} / {int(d.sen.y.sum()):,} positive) ({time.time() - t0:.0f}s)", flush=True)
     C, grid = choose_C(d)
     print(f"chosen C: {C}", flush=True)
-    for regime in REGIMES:
+    for regime in regimes:
         t1 = time.time()
         res = run_regime(d, regime, C, extra if regime == "main" else None)
         weights = res.pop("_weights")
         for model, by in res.items():
             if regime == "main":
                 for name, s in by.items():
-                    path = DATA_DIR / "scores" / (SAMPLE if name == "main" else EXTRA) / f"{model}.parquet"
+                    path = DATA_DIR / "scores" / (SAMPLE if name == "main" else EXTRA) / f"{model}{suffix}.parquet"
                     path.parent.mkdir(parents=True, exist_ok=True)
                     s.to_parquet(path, index=False)
             else:
-                path = DATA_DIR / "own_regimes" / SAMPLE / f"{model}__{regime}.parquet"
+                path = DATA_DIR / "own_regimes" / SAMPLE / f"{model}{suffix}__{regime}.parquet"
                 path.parent.mkdir(parents=True, exist_ok=True)
                 by["main"].to_parquet(path, index=False)
         if regime == "main":
-            wdir = DATA_DIR / "models" / "own_lr"
+            wdir = DATA_DIR / "models" / f"own_lr{suffix}"
             wdir.mkdir(parents=True, exist_ok=True)
             for k, m in weights.items():
                 np.savez(wdir / f"{k}.npz", coef=m.coef_, intercept=m.intercept_, classes=m.classes_)
         print(f"{regime}: {time.time() - t1:.0f}s", flush=True)
-    info = stamp(script="scripts/train_own.py", sample=SAMPLE, seed=SEED, C=C, dev_pr_auc_grid=grid,
+    info = stamp(script="scripts/train_own.py", sample=SAMPLE, train_sample=train_sample, suffix=suffix, seed=SEED, C=C, dev_pr_auc_grid=grid,
                  embeddings={k: d.manifest[k] for k in ("model", "revision", "sample_sha1", "pooling", "git")},
                  stacker="LogisticRegression(C=1) on [logit win, logit sent, rules], GroupKFold(5) by text_id OOF",
-                 regimes=REGIMES, seconds=round(time.time() - t0, 1))
-    (RESULTS_DIR / SAMPLE / "own_lr.json").write_text(json.dumps(info, indent=2) + "\n")
+                 regimes=regimes, seconds=round(time.time() - t0, 1))
+    (RESULTS_DIR / SAMPLE / f"own_lr{suffix}.json").write_text(json.dumps(info, indent=2) + "\n")
 
 
 def report() -> None:
@@ -244,9 +254,12 @@ def report() -> None:
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--report", action="store_true", help="only rebuild the robustness report")
+    p.add_argument("--train-sample", default=SAMPLE, help="sample whose train rows to fit on (v2: bench_v1_v2train)")
+    p.add_argument("--suffix", default="", help="appended to every output model name (v2: _v2)")
+    p.add_argument("--regimes", default="all", help="comma list or all")
     a = p.parse_args()
     if not a.report:
-        train_all()
+        train_all(a.train_sample, a.suffix, REGIMES if a.regimes == "all" else a.regimes.split(","))
     report()
 
 

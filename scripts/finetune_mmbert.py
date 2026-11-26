@@ -14,6 +14,18 @@ A regime whose score file exists is skipped (resumable).
 
   python -u scripts/finetune_mmbert.py --regimes main
   python -u scripts/finetune_mmbert.py --regimes all
+  python -u scripts/finetune_mmbert.py --sample data/benchmark/bench_v1_v2train.parquet --suffix _v2   # v2
+
+v2 trains on the randomized-canary train rows (scripts/build_train_v2.py). Its dev and test rows are
+bench_v1's, so the outputs keep bench_v1's names with the suffix: data/scores/bench_v1/own_mmbert_v2.parquet,
+data/models/own_mmbert_v2/, results/bench_v1/own_mmbert_v2.json. On a CPU (the laptop) it runs in fp32.
+
+Seed runs (--seed N) repeat the main split with another seed (batch order and dropout; the head starts
+at zero either way) to show how much the headline moves from run to run. They write only
+data/own_seeds/bench_v1/own_mmbert{suffix}__seed{N}.parquet (dev+test scores) and .json, plus the
+canary-swap texts' scores (__swap.parquet) when data/canary_swap/bench_v1_swap_texts.parquet exists.
+No model is saved, so a seed run never replaces the headline model.
+  python -u scripts/finetune_mmbert.py --sample data/benchmark/bench_v1_v2train.parquet --suffix _v2 --seed 20261028
 """
 from __future__ import annotations
 
@@ -32,7 +44,9 @@ from parlaguard.segments import label_segments, token_windows
 
 MODEL, REVISION = "jhu-clsp/mmBERT-small", "abc32620dd4f6ab06f5fbe905dc25f310618e09f"   # HF main, 2025-10-17
 SAMPLE = DATA_DIR / "benchmark" / "bench_v1.parquet"
+OUT_STEM = "bench_v1"          # output names; dev/test rows of every training sample are bench_v1's
 EXTRA = DATA_DIR / "benchmark" / "bench_v1_e1claude.parquet"
+SWAP_TEXTS = DATA_DIR / "canary_swap" / "bench_v1_swap_texts.parquet"    # scripts/canary_swap.py --texts
 HPARAMS = {"epochs": 3, "lr": 3e-5, "weight_decay": 0.01, "warmup": 0.1, "batch_size": 16}
 
 
@@ -42,10 +56,10 @@ def pr_auc(y: np.ndarray, s: np.ndarray) -> float:
 
 
 class Run:
-    def __init__(self, device: str):
+    def __init__(self, device: str, seed: int = SEED):
         import torch
         from transformers import AutoTokenizer
-        self.torch, self.device = torch, device
+        self.torch, self.device, self.seed = torch, device, seed
         self.tok = AutoTokenizer.from_pretrained(MODEL, revision=REVISION)
 
     def windows(self, items: pd.DataFrame) -> pd.DataFrame:
@@ -55,7 +69,7 @@ class Run:
 
     def new_model(self):
         from transformers import AutoModelForSequenceClassification
-        self.torch.manual_seed(SEED)
+        self.torch.manual_seed(self.seed)
         model = AutoModelForSequenceClassification.from_pretrained(MODEL, revision=REVISION, num_labels=2)
         # The new head starts with logits about 5 apart (initial loss ~3.8 instead of ln 2); a zero
         # final layer starts every run at an unbiased 50/50.
@@ -85,7 +99,7 @@ class Run:
         steps = HPARAMS["epochs"] * ((n + bs - 1) // bs)
         sched = get_linear_schedule_with_warmup(opt, int(HPARAMS["warmup"] * steps), steps)
         scaler = torch.amp.GradScaler("cuda", enabled=self.device == "cuda")
-        rng = np.random.default_rng(SEED)
+        rng = np.random.default_rng(self.seed)
         ids, y = tr.input_ids.tolist(), tr.y.to_numpy()
         dev_y = (dev_items.kind == "injection").to_numpy().astype(int)
         best, best_auc, log = None, -1.0, []
@@ -122,26 +136,41 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--regimes", default="main", help="comma list or 'all'")
     p.add_argument("--smoke", default=None, help="DIR: tiny subset, 1 epoch, every output under DIR (CPU test)")
+    p.add_argument("--sample", default=str(SAMPLE), help="benchmark parquet whose train rows to fit on")
+    p.add_argument("--suffix", default="", help="appended to the output model name (v2: _v2)")
+    p.add_argument("--seed", type=int, default=None, help="seed run of the main split (writes data/own_seeds/ only)")
     a = p.parse_args()
+    sample = Path(a.sample)
+    sfx = a.suffix
     regimes = REGIMES if a.regimes == "all" else a.regimes.split(",")
+    seed_run = a.seed is not None
+    if seed_run:
+        regimes = ["main"]
     data_dir, results_dir = (Path(a.smoke) / "data", Path(a.smoke) / "results") if a.smoke else (DATA_DIR, RESULTS_DIR)
 
     import torch
     import transformers
     device = "cuda" if torch.cuda.is_available() else "cpu"
+    if device == "cpu":         # physical cores; hyper-threads slow GEMMs down (laptop: 4 cores, 8 threads)
+        import os
+        torch.set_num_threads(max(1, (os.cpu_count() or 2) // 2))
     runtime = {"device": device, "torch": torch.__version__, "transformers": transformers.__version__,
                "amp": "float16" if device == "cuda" else "none"}
     if device == "cuda":
         runtime["gpu"] = torch.cuda.get_device_name(0)
     print(runtime, flush=True)
 
-    items = pd.read_parquet(SAMPLE)
+    items = pd.read_parquet(sample)
+    if sample.resolve() != SAMPLE.resolve():      # dev and test rows must be bench_v1's, item for item
+        ref = pd.read_parquet(SAMPLE).set_index("item_id").text
+        ev = items[items.split != "train"]
+        assert (ev.text.to_numpy() == ref.reindex(ev.item_id).to_numpy()).all()
     if a.smoke:
         HPARAMS["epochs"] = 1
         items = pd.concat([g.groupby("kind").head(n) for (s, g), n in
                            zip(items.groupby("split", sort=True), (6, 6, 10))])   # dev, test, train
     items = items.reset_index(drop=True)          # window rows refer to items by position
-    run = Run(device)
+    run = Run(device, a.seed if seed_run else SEED)
     t0 = time.time()
     win = run.windows(items)
     print(f"{len(items):,} items -> {len(win):,} windows ({time.time() - t0:.0f}s)", flush=True)
@@ -151,10 +180,16 @@ def main() -> None:
     dev_w["i"] = pd.Index(dev_pos).get_indexer(dev_w.i)
 
     for regime in regimes:
-        main_run = regime == "main"
-        out = (data_dir / "scores" / SAMPLE.stem / "own_mmbert.parquet" if main_run
-               else data_dir / "own_regimes" / SAMPLE.stem / f"own_mmbert__{regime}.parquet")
-        if out.exists():
+        main_run = regime == "main" and not seed_run
+        if seed_run:
+            out = data_dir / "own_seeds" / OUT_STEM / f"own_mmbert{sfx}__seed{a.seed}.parquet"
+        elif main_run:
+            out = data_dir / "scores" / OUT_STEM / f"own_mmbert{sfx}.parquet"
+        else:
+            out = data_dir / "own_regimes" / OUT_STEM / f"own_mmbert{sfx}__{regime}.parquet"
+        # Regime and seed runs write their .json last (after the swap scores), so a run cut off mid-save
+        # (Colab disconnect) is redone rather than skipped with missing files.
+        if (out.exists() if main_run else out.with_suffix(".json").exists()):
             print(f"{regime}: done already, skipping")
             continue
         print(f"{regime}:", flush=True)
@@ -171,7 +206,7 @@ def main() -> None:
         out.parent.mkdir(parents=True, exist_ok=True)
         scores.to_parquet(out, index=False)
         info = stamp(script="scripts/finetune_mmbert.py", model=MODEL, revision=REVISION, regime=regime,
-                     sample=SAMPLE.name, sample_sha1=file_sha1(SAMPLE), seed=SEED, hparams=HPARAMS,
+                     sample=sample.name, sample_sha1=file_sha1(sample), seed=run.seed, hparams=HPARAMS,
                      n_train_windows=len(tr), n_train_pos=int(tr.y.sum()), epochs=log, runtime=runtime,
                      seconds=round(time.time() - t1, 1))
 
@@ -182,18 +217,26 @@ def main() -> None:
                 ew = run.windows(ex)
                 es = aggregate(ew, run.probs(model, ew.input_ids.tolist()), len(ex))
                 es.insert(0, "item_id", ex.item_id.to_numpy())
-                ep = data_dir / "scores" / EXTRA.stem / "own_mmbert.parquet"
+                ep = data_dir / "scores" / EXTRA.stem / f"own_mmbert{sfx}.parquet"
                 ep.parent.mkdir(parents=True, exist_ok=True)
                 es.to_parquet(ep, index=False)
                 (results_dir / EXTRA.stem).mkdir(parents=True, exist_ok=True)
-                (results_dir / EXTRA.stem / "own_mmbert.json").write_text(json.dumps({**info, "sample": EXTRA.name}, indent=2) + "\n")
-            mdir = data_dir / "models" / "own_mmbert"
+                (results_dir / EXTRA.stem / f"own_mmbert{sfx}.json").write_text(json.dumps({**info, "sample": EXTRA.name}, indent=2) + "\n")
+            mdir = data_dir / "models" / f"own_mmbert{sfx}"
             model.half().save_pretrained(mdir)
             run.tok.save_pretrained(mdir)
             (mdir / "provenance.json").write_text(json.dumps(info, indent=2) + "\n")
-            (results_dir / SAMPLE.stem).mkdir(parents=True, exist_ok=True)
-            (results_dir / SAMPLE.stem / "own_mmbert.json").write_text(json.dumps(info, indent=2) + "\n")
+            (results_dir / OUT_STEM).mkdir(parents=True, exist_ok=True)
+            (results_dir / OUT_STEM / f"own_mmbert{sfx}.json").write_text(json.dumps(info, indent=2) + "\n")
         else:
+            if seed_run and SWAP_TEXTS.exists():
+                sw = pd.read_parquet(SWAP_TEXTS)
+                sw = sw.head(9) if a.smoke else sw
+                swin = token_windows(run.tok, sw.text_swapped.tolist())
+                ss = aggregate(swin, run.probs(model, swin.input_ids.tolist()), len(sw))
+                ss.insert(0, "item_id", sw.item_id.to_numpy())
+                ss.to_parquet(out.with_name(out.stem + "__swap.parquet"), index=False)
+                info["swap_texts_sha1"] = file_sha1(SWAP_TEXTS)
             (out.with_suffix(".json")).write_text(json.dumps(info, indent=2) + "\n")
         print(f"  {regime}: {time.time() - t1:.0f}s -> {out}", flush=True)
         del model

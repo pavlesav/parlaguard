@@ -74,7 +74,9 @@ def main() -> None:
     items = pd.read_csv(a.items)
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
+    # the output file can hold labels for other batches (the AI batch shares pass1_A1.csv): count this batch only
     done = latest(out).set_index("item_id")
+    done = done[done.index.isin(set(items.item_id))]
 
     st.set_page_config(page_title="Labeling", layout="wide")
     st.sidebar.markdown(RULES)
@@ -86,18 +88,21 @@ def main() -> None:
     prev = done.loc[row.item_id] if row.item_id in done.index else None
 
     st.progress(len(done) / len(items), text=f"{len(done)} / {len(items)} labeled · item {i + 1}")
+    if len(done) >= len(items):
+        st.success("Every item in this batch is labeled. You can close this tab, or go back to change a label.")
     st.caption(f"{row.item_id} · country {row.country}")
     st.markdown(excerpt_html(row.excerpt_md), unsafe_allow_html=True)
 
     with st.form(f"f{i}"):
         keys = list(LABELS)
         label = st.radio("Label", keys, format_func=LABELS.get, horizontal=True,
-                         index=keys.index(prev.label) if prev is not None else None)
+                         index=keys.index(prev["label"]) if prev is not None else None)
+        # bracket access: prev.flags would be pandas' Series.flags property, not the column
         flags = st.multiselect("Flags", FLAGS,
-                               default=[f for f in str(prev.flags).split("|") if f] if prev is not None else [])
+                               default=[f for f in str(prev["flags"]).split("|") if f in FLAGS] if prev is not None else [])
         conf = st.radio("Confidence", [1, 2, 3], horizontal=True,
-                        index=[1, 2, 3].index(int(prev.confidence)) if prev is not None else 2)
-        note = st.text_input("Note", value=str(prev.note) if prev is not None else "")
+                        index=[1, 2, 3].index(int(prev["confidence"])) if prev is not None else 2)
+        note = st.text_input("Note", value=str(prev["note"]) if prev is not None else "")
         saved = st.form_submit_button("Save and next", type="primary")
     if saved:
         if label is None:

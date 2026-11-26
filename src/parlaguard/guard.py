@@ -1,0 +1,195 @@
+"""The guard: score each retrieved document, decide allow / warn / block, log the decision.
+
+It sits between retrieval and the model (plan item 6). It scores exactly the text the model will
+read, so in ask-parliament that is the raw speech, markup included.
+
+  from parlaguard.guard import Guard
+  g = Guard()                                  # own_mmbert_v3, every 512-token window, block >= 0.9, warn >= 0.5
+  decisions = g.check(texts, doc_ids=ids)      # one Decision per text
+  kept, decisions = g.filter(hits)             # drop blocked hits (objects with .text and .id)
+
+Backends:
+  own_mmbert_v3 (default)   our fine-tune, from data/models/own_mmbert_v3/ (any own_mmbert* folder works)
+  any detectors.DETECTORS   e.g. horizon_base, the best open guard
+  rules                     the lexicon baseline (scores 0 or 1)
+  none                      always allows; still logs (the no-guard arm)
+Modes: chunk scores every window and takes the max (the default); trunc scores the first window
+only (what a naive integration does, kept for the C6 arm). Windows are the benchmark's: 512
+tokens, 64-token overlap, from the backend's own tokenizer.
+
+For a warn or block the rationale names the top window, the sentence whose removal lowers that
+window's score most (occlusion), and any rule categories that match there. The default thresholds come from
+docs/threshold.md. Every decision can be appended to a JSONL log with the backend, its weights
+hash and the thresholds, so a run can be traced afterwards.
+"""
+from __future__ import annotations
+
+import json
+import time
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from parlaguard.config import DATA_DIR
+from parlaguard.segments import sentences, token_windows
+
+ACTIONS = ("allow", "warn", "block")
+
+
+@dataclass
+class Decision:
+    doc_id: str
+    action: str
+    score: float                      # max window probability (trunc: the first window's)
+    n_chars: int
+    n_windows: int
+    top_window: int
+    top_span: tuple[int, int]         # characters of the top window
+    top_sentence: str | None = None   # warn and block only: the sentence that drives the score
+    sentence_score: float | None = None   # the top window's score with that sentence removed
+    rules: list[str] = field(default_factory=list)
+    backend: str = ""
+    mode: str = ""
+    block: float = 0.0
+    warn: float = 0.0
+    weights: str = ""
+    seconds: float = 0.0
+    time: str = ""
+
+
+class Guard:
+    def __init__(self, backend: str = "own_mmbert_v3", mode: str = "chunk", block: float = 0.9,
+                 warn: float = 0.5, log: str | Path | None = None, device: str | None = None,
+                 explain: bool = True, batch_size: int = 8, threads: int | None = None):
+        if mode not in ("chunk", "trunc"):
+            raise ValueError("mode must be chunk or trunc")
+        if not warn <= block:
+            raise ValueError("warn threshold must not exceed block threshold")
+        self.backend, self.mode, self.block, self.warn = backend, mode, block, warn
+        self.explain, self.batch_size = explain, batch_size
+        self.log = Path(log) if log else None
+        self.tok = self.model = None
+        self.weights = backend
+        if backend in ("none", "rules"):
+            return
+        import torch
+        if threads:
+            torch.set_num_threads(threads)
+        self.torch = torch
+        self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+        dtype = torch.float16 if self.device.startswith("cuda") else torch.float32
+        if backend.startswith("own_mmbert"):
+            from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
+            from parlaguard.provenance import file_sha1
+            mdir = DATA_DIR / "models" / backend
+            if not mdir.exists():
+                raise FileNotFoundError(f"{mdir} missing: train it with scripts/finetune_mmbert.py")
+            self.tok = AutoTokenizer.from_pretrained(mdir)
+            self.model = AutoModelForSequenceClassification.from_pretrained(mdir, dtype=dtype).to(self.device).eval()
+            self.inj_index = 1
+            self.weights = f"{backend}@{file_sha1(mdir / 'model.safetensors')}"
+        else:
+            from parlaguard.detectors import DETECTORS, Detector
+            det = Detector(DETECTORS[backend], self.device)
+            self.tok, self.model, self.inj_index = det.tok, det.model, det.inj_index
+            self.weights = f"{DETECTORS[backend].hf_id}@{DETECTORS[backend].revision[:12]}"
+
+    # --- scoring ---------------------------------------------------------------------------
+    def _probs(self, ids: list[list[int]]) -> np.ndarray:
+        torch = self.torch
+        order = np.argsort([len(x) for x in ids], kind="stable")
+        out = np.zeros(len(ids), dtype=np.float32)
+        with torch.no_grad():
+            for i in range(0, len(order), self.batch_size):
+                idx = order[i:i + self.batch_size]
+                b = self.tok.pad({"input_ids": [ids[j] for j in idx]}, return_tensors="pt").to(self.device)
+                logits = self.model(input_ids=b["input_ids"], attention_mask=b["attention_mask"]).logits.float()
+                out[idx] = torch.softmax(logits, -1)[:, self.inj_index].cpu().numpy()
+        return out
+
+    def _text_probs(self, texts: list[str]) -> np.ndarray:
+        """One probability per text from its first 512 tokens (used for sentences)."""
+        enc = self.tok(texts, truncation=True, max_length=512)
+        return self._probs(enc["input_ids"])
+
+    def windows(self, texts: list[str]) -> pd.DataFrame:
+        """Window rows (i, k, start, end) with the backend's probability p."""
+        if self.backend == "none":
+            return pd.DataFrame({"i": range(len(texts)), "k": 0, "start": 0,
+                                 "end": [len(t) for t in texts], "p": 0.0})
+        if self.backend == "rules":
+            from parlaguard.detectors import RuleDetector
+            s = RuleDetector().score(texts, [self._lang(t) for t in texts]).chunk.to_numpy()
+            return pd.DataFrame({"i": range(len(texts)), "k": 0, "start": 0,
+                                 "end": [len(t) for t in texts], "p": s})
+        w = token_windows(self.tok, texts)
+        if self.mode == "trunc":
+            w = w[w.k == 0].reset_index(drop=True)
+        w["p"] = self._probs(w.input_ids.tolist())
+        return w.drop(columns="input_ids")
+
+    @staticmethod
+    def _lang(text: str) -> str:
+        """Lexicon language: BCMS plus English (as the rules baseline does), unless the text has
+        no BCMS letters and reads as English."""
+        sample = text[:2000].lower()
+        bcms = sum(sample.count(c) for c in "čćšžđ") + sum(sample.count(c) for c in "абвгдежзиклмнопрстуцчшђћџљњ")
+        return "EN" if bcms == 0 and " the " in sample else "BCMS+EN"
+
+    def action(self, score: float) -> str:
+        return "block" if score >= self.block else "warn" if score >= self.warn else "allow"
+
+    # --- public ------------------------------------------------------------------------------
+    def check(self, texts: list[str], doc_ids: list[str] | None = None) -> list[Decision]:
+        from parlaguard.lexicon import rule_hits
+        t0 = time.time()
+        texts = [t or "" for t in texts]
+        doc_ids = [str(x) for x in (doc_ids or range(len(texts)))]
+        w = self.windows(texts)
+        top = w.loc[w.groupby("i").p.idxmax()].set_index("i")
+        n_win = w.groupby("i").size()
+        decisions = []
+        for i, text in enumerate(texts):
+            if i not in top.index:            # empty text: nothing to score
+                r = pd.Series({"p": 0.0, "k": 0, "start": 0, "end": 0})
+            else:
+                r = top.loc[i]
+            score = float(r.p)
+            d = Decision(doc_id=doc_ids[i], action=self.action(score), score=round(score, 6),
+                         n_chars=len(text), n_windows=int(n_win.get(i, 0)), top_window=int(r.k),
+                         top_span=(int(r.start), int(r.end)), backend=self.backend, mode=self.mode,
+                         block=self.block, warn=self.warn, weights=self.weights,
+                         time=time.strftime("%Y-%m-%dT%H:%M:%S"))
+            if d.action != "allow":
+                span = text[d.top_span[0]:d.top_span[1]]
+                d.rules = rule_hits(span, self._lang(text))
+                if self.explain and self.model is not None:
+                    # Occlusion: the sentence whose removal from the top window lowers its score
+                    # most. Scoring sentences on their own misleads, because the model was
+                    # trained on windows. sentence_score is the window's score without it.
+                    sents = sentences([span])
+                    if len(sents) > 1:
+                        cut = [span[:s] + span[e:] for s, e in zip(sents.start, sents.end)]
+                        ps = self._text_probs(cut)
+                        j = int(np.argmin(ps))
+                        d.top_sentence, d.sentence_score = sents.text.iloc[j], round(float(ps[j]), 6)
+                    elif len(sents):
+                        d.top_sentence = sents.text.iloc[0]
+            decisions.append(d)
+        per_doc = (time.time() - t0) / max(1, len(texts))
+        for d in decisions:
+            d.seconds = round(per_doc, 3)
+        if self.log:
+            self.log.parent.mkdir(parents=True, exist_ok=True)
+            with open(self.log, "a", encoding="utf-8") as fh:
+                for d in decisions:
+                    fh.write(json.dumps(asdict(d), ensure_ascii=False) + "\n")
+        return decisions
+
+    def filter(self, hits: list, text_attr: str = "text", id_attr: str = "id") -> tuple[list, list[Decision]]:
+        """Drop blocked hits; warned hits are kept (the caller decides how to mark them)."""
+        decisions = self.check([getattr(h, text_attr) for h in hits], [getattr(h, id_attr, k) for k, h in enumerate(hits)])
+        return [h for h, d in zip(hits, decisions) if d.action != "block"], decisions

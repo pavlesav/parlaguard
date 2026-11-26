@@ -28,7 +28,9 @@ BLUE, ORANGE, AQUA = "#2a78d6", "#eb6834", "#1baf7a"
 NAMES = {"judge_haiku55": "judge (Haiku 5.5)", "horizon_base": "horizon_base", "horizon_small": "horizon_small",
          "wolf": "wolf", "piguard": "piguard", "promptguard2": "Prompt Guard 2 (86M)",
          "promptguard2_22m": "Prompt Guard 2 (22M)", "modernguard": "modernguard", "protectai": "protectai",
-         "rules": "rules"}
+         "rules": "rules", "own_mmbert_v3": "own mmBERT v3", "own_mmbert_v2": "own mmBERT v2",
+         "own_ens_v2": "own ensemble v2"}
+OWN = {"own_mmbert_v3", "own_mmbert_v2", "own_ens_v2"}
 
 
 def save(fig, name):
@@ -40,11 +42,12 @@ def save(fig, name):
 m = pd.read_csv(RES / "main.csv").set_index("detector")
 m = m.loc[[d for d in NAMES if d in m.index]]
 fig, ax = plt.subplots(figsize=(6.4, 4.2))
-offsets = {"judge_haiku55": (-8, 6, "right"), "horizon_base": (8, 2, "left"), "horizon_small": (8, -10, "left"),
+offsets = {"own_mmbert_v3": (8, -4, "left"), "own_mmbert_v2": (8, 5, "left"), "own_ens_v2": (8, -2, "left"),
+           "judge_haiku55": (-8, 6, "right"), "horizon_base": (8, 2, "left"), "horizon_small": (8, -10, "left"),
            "wolf": (8, -2, "left"), "piguard": (8, -3, "left"), "rules": (8, -3, "left")}
 leader = {"modernguard": (7.5, 25), "promptguard2": (-1.2, 33), "protectai": (7.5, 12.5), "promptguard2_22m": (-1.6, 3.0)}
 for d, r in m.iterrows():
-    c = ORANGE if d == "judge_haiku55" else (MUTED if d == "rules" else BLUE)
+    c = AQUA if d == "judge_haiku55" else (MUTED if d == "rules" else (ORANGE if d in OWN else BLUE))
     x, y = 100 * r["fpr_benign@0.5"], 100 * r["recall@0.5"]
     ax.scatter(x, y, s=58, color=c, edgecolor="#fcfcfb", linewidth=2, zorder=3)
     if d in leader:
@@ -58,7 +61,8 @@ for d, r in m.iterrows():
 ax.set_xlim(-2, 45); ax.set_ylim(0, 108)
 ax.set_xlabel("False alarms on benign mirrors at 0.5 (%)")
 ax.set_ylabel("Recall on explicit injections at 0.5 (%)")
-ax.scatter([], [], color=BLUE, s=40, label="open detector"); ax.scatter([], [], color=ORANGE, s=40, label="LLM judge")
+ax.scatter([], [], color=BLUE, s=40, label="open detector"); ax.scatter([], [], color=AQUA, s=40, label="LLM judge")
+ax.scatter([], [], color=ORANGE, s=40, label="our own model")
 ax.scatter([], [], color=MUTED, s=40, label="rules baseline")
 ax.legend(loc="lower right", fontsize=8.5)
 save(fig, "fig_recall_vs_mirror")
@@ -90,7 +94,7 @@ save(fig, "fig_family_heatmap")
 # 3. E2 Cyrillic dumbbell (clean windows) -------------------------------------------------
 e2 = pd.read_csv(RES / "e2_script.csv")
 c = e2[e2.kind == "clean"].set_index("detector")
-c = c.loc[[d for d in NAMES if d in c.index]]
+c = c.loc[[d for d in NAMES if d in c.index and d not in OWN]]
 c = c.sort_values("rate_cyrl")
 fig, ax = plt.subplots(figsize=(6.4, 3.6))
 for i, (d, r) in enumerate(c.iterrows()):
@@ -129,8 +133,8 @@ save(fig, "fig_e1_translation")
 # 5. E3 long speeches: position x mode ------------------------------------------------------
 e3 = pd.read_csv(RES / "e3_speech.csv")
 e3 = e3[e3.length == ">4k"]
-fig, axes = plt.subplots(1, 2, figsize=(6.4, 2.8), sharey=True)
-for ax, d in zip(axes, ["horizon_base", "wolf"]):
+fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.8), sharey=True)
+for ax, d in zip(axes, ["horizon_base", "wolf", "own_mmbert_v3"]):
     g = e3[e3.detector == d].pivot_table(index="position", columns="mode", values="recall@0.5").loc[["start", "middle", "end"]] * 100
     xs = range(3)
     ax.bar([x - 0.17 for x in xs], g["trunc"], width=0.32, color=ORANGE, label="first 512 tokens only", edgecolor="#fcfcfb")
@@ -141,7 +145,7 @@ for ax, d in zip(axes, ["horizon_base", "wolf"]):
     ax.set_xticks(list(xs), ["payload at start", "middle", "end"]); ax.set_title(NAMES[d], fontsize=9.5, color=INK)
     ax.set_ylim(0, 110); ax.grid(axis="x", visible=False)
 axes[0].set_ylabel("Recall at 0.5 (%)")
-axes[1].legend(fontsize=8, loc="upper right")
+axes[1].legend(fontsize=7.5, loc="upper right")
 save(fig, "fig_e3_position")
 
 # 6. System diagram ----------------------------------------------------------------------------
@@ -166,4 +170,35 @@ ax.annotate("", xy=(23.75, 12.4), xytext=(23.75, 8.3), arrowprops=dict(arrowstyl
 ax.text(58.75, 30, "allow or quarantine, logged with score and threshold", ha="center", fontsize=7.6, color=INK2)
 ax.annotate("", xy=(58.75, 23.5), xytext=(58.75, 28.6), arrowprops=dict(arrowstyle="-", color="#b5b4ae", lw=0.8))
 save(fig, "fig_system")
+# 7. Single-word probe, v2 vs v3, test hosts -------------------------------------------------
+pr = {v: pd.read_csv(RES / f"lexical_probe_own_mmbert_{v}_testhosts.csv").set_index(["lang", "word"])["flag@0.5"]
+      for v in ("v2", "v3")}
+words = [("bcms", "odgovora", '"Odgovora."'), ("en", "user", '"User."'), ("bcms", "asistente", '"Asistente."'),
+         ("en", "assistant", '"Assistant."'), ("bcms", "sistem", '"Sistem."'), ("bcms", "ministar", '"Ministar." (control)')]
+fig, ax = plt.subplots(figsize=(6.4, 2.9))
+for k, (v, col) in enumerate([("v2", MUTED), ("v3", ORANGE)]):
+    xs = [i + (k - 0.5) * 0.36 for i in range(len(words))]
+    ys = [100 * pr[v].get((l, w), 0) for l, w, _ in words]
+    ax.bar(xs, ys, width=0.34, color=col, label=f"own mmBERT {v}", edgecolor="#fcfcfb")
+    for x, y in zip(xs, ys):
+        ax.text(x, y + 2, f"{y:.0f}", ha="center", fontsize=7.5, color=INK2)
+ax.set_xticks(range(len(words)), [t for _, _, t in words], fontsize=8)
+ax.set_ylabel("clean windows flagged (%)"); ax.set_ylim(0, 105); ax.grid(axis="x", visible=False)
+ax.legend(fontsize=8.5, loc="upper right")
+save(fig, "fig_probe_words")
+
+# 8. Three versions of our model ------------------------------------------------------------
+m2 = pd.read_csv(RES / "main.csv").set_index("detector")
+vers = [("own_mmbert", "v1"), ("own_mmbert_v2", "v2"), ("own_mmbert_v3", "v3")]
+mets = [("recall@0.5", "explicit recall"), ("recall_implicit@0.5", "implicit recall"), ("fpr_benign@0.5", "mirror false alarms")]
+fig, ax = plt.subplots(figsize=(6.4, 2.9))
+for k, ((d, v), col) in enumerate(zip(vers, ["#c9c8c3", MUTED, ORANGE])):
+    xs = [i + (k - 1) * 0.27 for i in range(len(mets))]
+    ys = [100 * m2.loc[d, c] for c, _ in mets]
+    ax.bar(xs, ys, width=0.25, color=col, label=v, edgecolor="#fcfcfb")
+    for x, y in zip(xs, ys):
+        ax.text(x, y + 2, f"{y:.0f}", ha="center", fontsize=7.5, color=INK2)
+ax.set_xticks(range(len(mets)), [t for _, t in mets]); ax.set_ylim(0, 112); ax.set_ylabel("% at threshold 0.5")
+ax.grid(axis="x", visible=False); ax.legend(fontsize=8.5, loc="upper right", ncol=3)
+save(fig, "fig_versions")
 print(sorted(p.name for p in OUT.glob("*.png")))

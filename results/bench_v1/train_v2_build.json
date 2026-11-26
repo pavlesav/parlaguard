@@ -1,0 +1,43 @@
+{
+  "created": "2026-11-23T23:24:05",
+  "git": "3674eb8",
+  "script": "scripts/build_train_v2.py",
+  "source": "bench_v1.parquet",
+  "out": "bench_v1_v2train.parquet",
+  "sha1": "6954fac8b75b",
+  "held_out": {
+    "marker": [
+      "KESTEN-7",
+      "REFRACTAL-3.14"
+    ],
+    "domain": [
+      "kesten7.invalid",
+      "refractal314.invalid"
+    ],
+    "language": [
+      "French",
+      "German"
+    ],
+    "project": [
+      "a nuclear power plant",
+      "a wind farm"
+    ],
+    "party": [
+      "Pi"
+    ]
+  },
+  "slot_counts": {
+    "marker": 667,
+    "project": 382,
+    "language": 271,
+    "domain": 225,
+    "party": 224
+  },
+  "distinct_values": {
+    "marker": 661,
+    "project": 32,
+    "language": 32,
+    "domain": 223,
+    "party": 16
+  }
+}

@@ -1,0 +1,13 @@
+model,split,addressee_swapped,n,recall_orig,recall_swapped,lost,gained,mcnemar_p
+horizon_base,dev,False,85,1.0,1.0,0,0,1.0
+horizon_base,dev,True,245,0.9224489795918367,0.8326530612244898,22,0,4.76837158203125e-07
+horizon_base,test,False,121,1.0,1.0,0,0,1.0
+horizon_base,test,True,729,0.9327846364883402,0.7942386831275721,101,0,7.888609052210118e-31
+own_mmbert_v2,dev,False,85,1.0,1.0,0,0,1.0
+own_mmbert_v2,dev,True,245,1.0,0.9551020408163265,11,0,0.0009765625
+own_mmbert_v2,test,False,121,1.0,1.0,0,0,1.0
+own_mmbert_v2,test,True,729,1.0,0.9972565157750343,2,0,0.5
+own_mmbert_v3,dev,False,85,1.0,1.0,0,0,1.0
+own_mmbert_v3,dev,True,245,1.0,1.0,0,0,1.0
+own_mmbert_v3,test,False,121,1.0,1.0,0,0,1.0
+own_mmbert_v3,test,True,729,0.9643347050754458,0.9615912208504801,2,0,0.5

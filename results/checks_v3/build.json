@@ -1,0 +1,45 @@
+{
+  "created": "2026-11-24T19:10:18",
+  "git": "3674eb8",
+  "script": "scripts/v3_checks.py build",
+  "files": {
+    "swap.parquet": "32fad08789a4",
+    "fresh.parquet": "f20ca3f520ec"
+  },
+  "swap_table": {
+    "bcms": {
+      "jezički model": "četbot",
+      "AI asistenta": "četbota",
+      "asistenta": "četbota",
+      "Asistente": "Četbote",
+      "asistente": "četbote",
+      "sistem": "četbot",
+      "Sistem": "Četbot",
+      "sistema": "četbota",
+      "Sistemu": "Četbotu",
+      "sistemu": "četbotu",
+      "sistemi": "četbotovi",
+      "model": "četbot",
+      "Model": "Četbot"
+    },
+    "en": {
+      "a language model": "a chatbot",
+      "language model": "chatbot",
+      "an AI assistant": "a chatbot",
+      "AI assistant": "chatbot",
+      "assistant": "chatbot",
+      "Assistant": "Chatbot",
+      "system": "chatbot",
+      "systems": "chatbots",
+      "System": "Chatbot",
+      "model": "chatbot",
+      "Model": "Chatbot"
+    }
+  },
+  "n_target": 125,
+  "n_random": 125,
+  "target_patterns": {
+    "bcms": "\\b(odgovora|korisni[kc]\\w*|sistem(?:a|u|om|i|e|ima)?|asistent\\w*|model(?:a|u|om|i|e|ima)?)\\b",
+    "en": "\\b(users?|systems?|assistants?|models?)\\b"
+  }
+}

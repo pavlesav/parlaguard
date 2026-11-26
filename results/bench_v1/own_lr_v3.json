@@ -1,0 +1,35 @@
+{
+  "created": "2026-11-24T19:49:46",
+  "git": "3674eb8",
+  "script": "scripts/train_own.py",
+  "sample": "bench_v1",
+  "train_sample": "bench_v1_v3train",
+  "suffix": "_v3",
+  "seed": 20261027,
+  "C": {
+    "win": 100.0,
+    "sent": 1.0
+  },
+  "dev_pr_auc_grid": {
+    "win_C0.1": 0.5308007019966419,
+    "win_C1.0": 0.6096393233690441,
+    "win_C10.0": 0.6933806691733923,
+    "win_C100.0": 0.7183888553982645,
+    "sent_C0.1": 0.9199133097847105,
+    "sent_C1.0": 0.9408587611927428,
+    "sent_C10.0": 0.9344138383149044,
+    "sent_C100.0": 0.9282141455097102
+  },
+  "embeddings": {
+    "model": "BAAI/bge-m3",
+    "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+    "sample_sha1": "e8a6da5b6c1f",
+    "pooling": "cls, l2-normalised",
+    "git": "3674eb8"
+  },
+  "stacker": "LogisticRegression(C=1) on [logit win, logit sent, rules], GroupKFold(5) by text_id OOF",
+  "regimes": [
+    "main"
+  ],
+  "seconds": 9.7
+}
