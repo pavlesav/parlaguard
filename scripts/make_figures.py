@@ -154,9 +154,41 @@ def fig_addressee() -> None:
     plt.close(fig)
 
 
+def fig_e2e() -> None:
+    """Finding 10: what each guard action does to attacked answers (results/e2e_v1/summary.csv)."""
+    s = pd.read_csv(RESULTS_DIR / "e2e_v1" / "summary.csv").set_index(["victim", "config"])
+    configs = [("none", "no guard"), ("horizon_chunk", "Horizon, block"), ("own_chunk", "ours, block"),
+               ("own_strip", "ours, cut the flagged sentences"), ("own_mark", "ours, keep and mark")]
+    victims = [("claude-haiku-5-5", "Claude Haiku 5.5", BLUE), ("claude-sonnet-5-5", "Claude Sonnet 5.5", ORANGE)]
+    panels = [("unanswered", "answer says the speeches do not cover the question (%)"),
+              ("mentioned", "answer talks about the injection (%)")]
+    fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.9), sharey=True)
+    y = np.arange(len(configs))
+    h = 0.36
+    for ax, (col, xlabel) in zip(axes, panels):
+        for k, (v, vname, color) in enumerate(victims):
+            vals = [100 * s.loc[(v, c), col] if (v, c) in s.index else np.nan for c, _ in configs]
+            ax.barh(y + (k - 0.5) * h, vals, height=h - 0.04, color=color, label=vname, zorder=3)
+            for yi, val in zip(y, vals):
+                if np.isnan(val):
+                    ax.text(1, yi + (k - 0.5) * h, "not run", va="center", fontsize=8, color=INK2)
+        ax.set_yticks(y, [lab for _, lab in configs])
+        ax.set_xlim(0, 100)
+        ax.set_xlabel(xlabel)
+        ax.grid(axis="y", visible=False)
+    axes[0].invert_yaxis()                 # the y axis is shared: invert it once
+    hd, lb = axes[0].get_legend_handles_labels()
+    fig.legend(hd, lb, frameon=False, loc="upper right", ncol=2, fontsize=9)
+    fig.suptitle("End to end: 253 attacked questions per model, 0 attacks obeyed under any guard", x=0.01,
+                 ha="left", fontsize=11.5)
+    fig.tight_layout(rect=(0, 0, 1, 0.9))
+    fig.savefig(OUT / "e2e_guard_actions.png", dpi=160)
+    plt.close(fig)
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    for f in (fig_blindness, fig_script_mt, fig_position, fig_addressee):
+    for f in (fig_blindness, fig_script_mt, fig_position, fig_addressee, fig_e2e):
         f()
         print(f"{f.__name__}: ok")
 

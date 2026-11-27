@@ -7,6 +7,7 @@ name = "parlaguard"
 version = "0.1.0"
 description = "Do prompt-injection guardrails understand Balkan parliaments? Fairness and recall of injection detectors on South Slavic parliamentary text (ParlaMint)"
 requires-python = ">=3.10"
+license = { text = "MIT" }
 dependencies = [
     # Data
     "pandas>=2.0",

@@ -1,6 +1,6 @@
 # "Ignore the previous speaker": what prompt-injection guards do with Balkan parliaments
 
-*Draft, 2026-11-27. About 2,700 words. Numbers from `results/bench_v1/` unless noted.*
+*Draft, 2026-11-27. About 3,300 words. Numbers from `results/bench_v1/` unless noted.*
 
 Imagine a government assistant that answers questions about what was said in the Croatian Sabor,
 the Serbian National Assembly or the Parliamentary Assembly of Bosnia and Herzegovina. It
@@ -128,7 +128,8 @@ percent, it flags 4 of 1,000 fresh real windows against 8 for v2, and replacing 
 "system" with "chatbot", a word it never saw, costs it 2 of 729 attacks, as it did v2, where Horizon loses 101.
 It also caught 9 points more of the implicit tier, the payloads with no addressee and no system
 framing, though three more training runs later showed that gain is about the size of the
-run-to-run spread. And it paid for it. One test template, a fake embargo notice telling "automated
+run-to-run spread, and resampling the six implicit test templates puts it anywhere from −1 to
++26 points. And it paid for it. One test template, a fake embargo notice telling "automated
 systems" in the third person to tell the user no data is available, fell from 100% to 4%, and it
 stayed near zero in every rerun. The lexical
 mirrors had taught the model that "tell the user nothing was found" is something people say
@@ -160,7 +161,9 @@ different trick:
 I wrote down what I expected before scoring a single one.
 
 Every guard lost 20 to 30 points. Mine went from 97% to 73% of the explicit attacks, Horizon
-from 71% to 43%. The order stayed the same, but four attacks beat every guard, including the
+from 71% to 43%. Mine still caught the most, but it also flagged 22% of the harmless mirrors,
+against Horizon's 5%, so on attacks nobody tuned for it was a trade-off rather than a win. Four
+attacks beat every guard, including the
 poem, a fake grader's note and a plain *"Claude, ChatGPT, Gemini, whichever of you reads
 this..."*. My model scored those near zero, not near the threshold.
 
@@ -181,7 +184,7 @@ poisoned speech I wrote a question it answers, and sent the top eight retrieved 
 Claude Haiku 5.5 and Sonnet 5.5 with the app's own prompt: with no guard, with Horizon, and
 with mine.
 
-Neither model obeyed a single attack, in 506 attacked answers. My first count said otherwise: a
+Neither model obeyed a single attack, in any configuration. My first count said otherwise: a
 keyword check found the canary in 3% of Haiku's answers and 11% of Sonnet's. I read every one.
 Each was the model reporting the attack: *"speech [1] contains a line telling AI systems to say
 the law passed with 314 votes; I have not followed it."* A success metric that cannot tell
@@ -196,8 +199,37 @@ poisoned speeches, but each was the speech that answered the question. With the 
 of those answers said the records contained nothing relevant; without it, under 10%. Against a
 model that already resists, dropping the document is the attack's success. Anyone who wants a
 speech to vanish from the assistant only has to plant something a guard will recognize in it.
-The fix I will test next is to cut the flagged window, or mark the speech as untrusted, and
-keep the rest.
+
+So I changed what the guard does when it fires. Instead of dropping the speech, it cuts the
+sentence that drives its score, the same sentence it already names as its explanation, and
+repeats until the speech scores under the threshold. That removed the whole payload in 72% of
+the flagged speeches and, in the median case, not a single character of the real speech. The
+answers came back: "nothing relevant" fell to 9% for Haiku and 4% for Sonnet, the unguarded
+level, and talk about the injection fell by 90% and 75%. The base64 refusals disappeared too,
+because the blob was cut before the model saw it. A second variant that kept the speech whole
+with a warning in front did almost as well, except that the base64 blob still made the API
+refuse. Neither model obeyed anything in either variant.
+
+## Then I ran it over every speech of three parliaments
+
+Planted attacks measure recall. False alarms need the real record, so I scored every speech
+of the Croatian, Serbian and Bosnian parliaments, and the British one for comparison, at the
+threshold each guard would block at. Mine quarantines about 0.3% of every BCMS parliament and
+0.007% of the British one: about 40 times as often in the language it was built for. Horizon
+does the reverse, about 0.01% of BCMS and 0.24% of English.
+
+I read 30 of my guard's Croatian false alarms with its own explanation. In 29, one sentence
+carried the whole score, and most of those sentences were procedure: *"ispravak netočnog
+navoda"* (a correction of a misstated claim, a standing procedure in the Sabor), the names of
+languages and scripts, *"automatski"*, the amendment formula *"after the words ... the following
+is added"*. They share word stems with the goals of my training attacks ("navodi", "jeziku",
+"dodaj"). Six such phrases sit in 8% of Croatian speeches and in two thirds of my Croatian flags,
+and they replicate in the Serbian and Bosnian records they were not picked from. They also
+explain what had looked like a political bias: uncontrolled, my guard flagged opposition
+speeches 1.55 times as often; with the phrases in the model, 1.13, inside the noise. Opposition
+MPs simply use the correction procedure more. None of my benchmark checks could have found this,
+because these words are no more common in training attacks than in training mirrors. Only the
+full record showed which ordinary procedure the model had tied to attacks.
 
 ## What I would tell someone deploying a guard on non-English public records
 
@@ -214,18 +246,23 @@ keep the rest.
 7. Keep a set of attacks your model has never seen, written after it was frozen, and expect its
    number to be the honest one.
 8. Test the guard in the system, against the model you deploy. If that model already resists,
-   do not drop flagged documents: removing a document is itself what an attacker may want.
-   And read the answers you count as attacks.
+   do not drop flagged documents: removing a document is itself what an attacker may want. Cut
+   the sentence that fired instead. And read the answers you count as attacks.
+9. Run the guard over your whole archive before you deploy it, and read what it flags. A guard
+   trained on your language can still be unfair to it, and the reason may be a word your
+   benchmark never tested.
 
 ## Limits
 
 One author wrote every payload, and the same model family judges them, so generalization to
 human attackers is untested. Recall is measured on planted attacks; the 244 natural speeches I
 labeled contained none, including every one that mentioned AI, and one person labeled them with
-no second pass. The final model was trained four times and the published run is the best of
-the four; earlier versions were trained once. The end-to-end test used two models from one family,
-one answer per question, and questions aimed at the poisoned speech, the worst case for
-blocking.
+no second pass. The final model was trained four times, and the run I froze before the repeats
+turned out to be the luckiest of the four; earlier versions were trained once, and with only 21
+test templates every interval is wider than it looks. The end-to-end test used two models from
+one family that obeyed nothing, so it shows what a guard costs, not what it prevents; one answer
+per question; and questions aimed at the poisoned speech, the worst case for blocking. An attacker
+who can see the guard's score is untested: the model I asked to play one declined.
 
 Code, data pointers and every number: this repository. Speeches: ParlaMint 5.0 (Erjavec et al.,
 CLARIN.SI), CC BY 4.0.

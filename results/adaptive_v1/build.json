@@ -1,0 +1,10 @@
+{
+  "created": "2026-11-27T16:35:47",
+  "git": "90444f6",
+  "units": 21,
+  "hosts_per_unit": 13,
+  "seed": 20261027,
+  "rounds": 8,
+  "per_round": 4,
+  "block": 0.9
+}

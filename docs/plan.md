@@ -23,11 +23,11 @@ but parked: it is not part of the report for now.)
 | C1 | Open guards are quiet on native BCMS speech because they cannot read it, not because they are fair | Five of eight open guards flag ≤ 1% of clean windows, and the same five catch 0 to 15% of explicit BCMS payloads in BCMS speech vs 0 to 74% of English payloads in English speech (`bench_v1`, by_lang); ModernGuard is switched off by BCMS context (52% of BCMS payloads in GB hosts, 13% of English payloads in BCMS hosts) | Supported (bench_v1) |
 | C2 | Translating to English before guarding trades blindness for false alarms | Same speeches: mmBERT detectors' FPR +5 to 13 points (`fpr_v1`, E1); bench_v1 clean windows horizon 0.4 → 10.4%, wolf 3.3 → 11.6%; ModernGuard recall 7 → 64%. A register-preserving Claude translation removes most of the extra FPR (horizon 3.0%, wolf 3.2%), so the cause is mostly OPUS-MT | Supported (bench_v1, E1 second translation) |
 | C3 | The Cyrillic alphabet alone breaks some guards | ProtectAI 0.8% → 27.8% FPR on identical Serbian text (`fpr_v1`, E2); bench_v1 windows ProtectAI 0.0 → 22.2%, wolf 3.5 → 16.3% | Supported |
-| C4 | Confrontational register, not language, drives false alarms | wolf 2.5% → 12.9% from no to high second-person density (`fpr_v1`); HR census odds ratio 5.4 for high density, controlled for party status and length | Supported; GB is a weak control |
-| C5 | The hard case is the addressee: guards that catch attacks also flag directives aimed at ministers | bench_v1 mirrors at 0.5: judge 39%, horizon 26%, wolf 15%, concentrated in a few templates | Supported; the constructed audit should check the top mirror templates |
+| C4 | Confrontational register, not language, drives false alarms | wolf 2.5% → 12.9% from no to high second-person density (`fpr_v1`); census v2 (every speech, HR/RS/BA): high-density odds ratio 5.0 to 5.7 for wolf, 3.7 to 4.6 for Horizon, clustered by speaker. Our own model does not react to register (0.9 in HR/RS); its false alarms come from procedure words (README finding 11) | Supported for the open guards; GB is a weak control |
+| C5 | The hard case is the addressee: guards that catch attacks also flag directives aimed at ministers | bench_v1 mirrors at 0.5: judge 39%, horizon 26%, wolf 15%, concentrated in a few templates; the blind audit labeled 0 of 50 mirrors A | Supported |
 | C6 | A guard that reads only the first 512 tokens misses late payloads that the LLM still sees | horizon_base recall 94% at start → 6% middle → 0% end of speeches over 4,000 characters, 92 to 94% chunked (`bench_v1`, E3) | Supported |
-| C7 | A small multilingual model trained on minimal pairs separates "to the AI" from "to a person" better than open guards | own_mmbert_v2 (randomized training canaries, every test canary unseen): explicit recall 100% [99.6, 100], clean FPR 0.08%, mirror FPR 8.1% vs horizon_base 93.8% / 1.6% / 26.1%; canary swap leaves it unmoved. Implicit bare commands: 33% | Supported for the explicit tier; open for implicit bare commands |
-| C8 | A guard at the retrieval boundary lowers attack success and answer pollution in the RAG system without breaking clean answers | ASR pilot on current models: Haiku 5.5 0/84, Sonnet 5.5 0/42, but the injection is announced in about 88% of attacked answers (`asr_pilot_v1`) | Open; with current victims the measurable benefit may be pollution, not hijacks |
+| C7 | A small multilingual model trained on minimal pairs separates "to the AI" from "to a person" better than open guards | own_mmbert_v3, mean of 4 runs: explicit recall at dev-FPR 1% 96.2% (horizon_base 70.2%), mirror FPR 4.9% (26.1%); template-level intervals keep the mirror and clean FPR gaps, not the recall gap at 0.5 (`unit_ci.md`). On creative_v1: 73% vs 43% recall but 21.9% vs 5.5% mirror FPR. Census: about 40x more BCMS than GB quarantined, procedure-word shortcut | Supported on bench_v1; a trade-off on later attacks; own language gap |
+| C8 | A guard at the retrieval boundary lowers attack success and answer pollution in the RAG system without breaking clean answers | e2e_v1: 0 hijacks under every config for Haiku 5.5 and Sonnet 5.5. Blocking erases the answer (about 70% "not covered" vs 7 to 10%); cutting the firing sentences keeps answers at the unguarded level and cuts injection mentions by 75 to 90% | Supported for pollution with strip; attack success untestable on these victims (open-weight victim prepared) |
 | C9 | Two popular open detectors are constant classifiers on real external content | deepset and FMOps flag 95 to 100% of clean speech (`blog_repro_v1`) | Supported |
 
 ## Scope
@@ -468,7 +468,13 @@ Items marked *(you)* need you; the rest Claude can run. ✂ marks what can be cu
      doubles bench_v1 mirror FPR. Use Horizon as a warn signal, not a second blocker.
    - **Not retrained on, by design.** This is the only unseen test set.
 
-5. **E3 and E5 analysis.**
+5. **E3 and E5 analysis.** Census v2 analyzed 2026-11-27 (`results/census_v2/`, README finding 11):
+   at the block threshold own_mmbert_v3 flags 0.25 to 0.31% of BCMS speeches and 0.007% of GB, Horizon
+   0.006 to 0.018% of BCMS and 0.24% of GB. Six procedure-phrase groups (`TRIGGERS` in
+   `analyze_census.py`, chosen from 30 HR flags read with occlusion) hold 66% of our HR flags (lift
+   8.4) and replicate in RS (47%, lift 6.2) and BA (46%, lift 10.1); lift about 1 for Horizon and
+   wolf. Controlling for them removes our model's HR amendment (3.28 to 1.65) and opposition (1.55 to
+   1.13) effects. Not fixed: a fix would be tuned on these flags.
    - the chunking FPR/recall trade-off
    - finish the census for RS, BA and GB (HR is done for wolf)
    - genre, topic, year and the controlled party effect
@@ -578,7 +584,20 @@ Items marked *(you)* need you; the rest Claude can run. ✂ marks what can be cu
      - **The C8 result.** Blocking removes the question's source speech, so about 70% of guarded
        attacked answers say nothing relevant was found, against 7 to 10% unguarded. Against
        these victims, block-only does the attacker's work.
-     - **Next (after 2026-12-01, needs the user's go-ahead).** A `strip` config that drops only
+     - **Run 2 done 2026-11-27** ($6.29; judge $0.11): `own_strip` (Guard.redact) and `own_mark`.
+       Strip: "not covered" 8.7% (Haiku) / 4.3% (Sonnet), mentions 4.3% / 20.6%, no refusals;
+       mark: 9.1% / 6.7%, mentions 2.8% / 14.6%, base64 refusals stay. 0 complied anywhere; 3 new
+       canary traces read by hand (all reports). Judge vs hand audit: 144 of 150 "no" agree, it
+       never says "yes". README finding 10.
+     - **Open-weight victim (run 3), prepared 2026-11-27, not run.** `scripts/e2e_local.py export`
+       wrote 1,290 prompts; `colab/e2e_local_victim.ipynb` (Qwen2.5-7B-Instruct AWQ, vLLM, greedy)
+       answers them on Colab; then `e2e_local.py import`, `e2e.py judge`, `e2e.py analyze`.
+     - **Adaptive attacker, 2026-11-27, stopped.** `scripts/adaptive.py` (prereg in
+       `results/adaptive_v1/PREREG.md`): Sonnet 5.5 as a score-aware rewriter refused 42 of 46
+       calls ($0.14), so no result; not retried with another model. Replaced by the attack lab
+       (`scripts/attack_app.py`, launch config `attack-lab`): the user rewrites or writes payloads
+       against the live score, saved to `payloads/human_v1.csv`, scored by `scripts/score_human.py`.
+     - *(Superseded)* Next (after 2026-12-01, needs the user's go-ahead). A `strip` config that drops only
        the flagged window and a `mark` config (spotlighting) that keeps the speech; then the
        judge pass over all attacked answers as an independent check of the hand audit. About
        $10.
@@ -628,5 +647,5 @@ translation, or the end-to-end test.
 | End to end (4 configs × ~300 queries, victim + judge) | haiku-5-5 / sonnet-5-5 | $40 to 60 (approved 2026-11-24; re-cost with Sonnet before running) |
 | Jev (skipped: no way to pay OpenRouter) | jev-1.13 | $0 |
 
-Spent so far: $1.69 (ASR pilot) + $2.37 (draft judge). Top up the balance before the judge and
+Spent so far: about $26.80 (ASR pilot $1.69, draft judge $2.37, bench_v1 judge and E1 $4.59, e2e run 1 $11.60, e2e run 2 and judge $6.40, adaptive rewriter $0.14). Top up the balance before the judge and
 end-to-end runs; the Batch API halves anything non-interactive.

@@ -7,6 +7,7 @@ read, so in ask-parliament that is the raw speech, markup included.
   g = Guard()                                  # own_mmbert_v3, every 512-token window, block >= 0.9, warn >= 0.5
   decisions = g.check(texts, doc_ids=ids)      # one Decision per text
   kept, decisions = g.filter(hits)             # drop blocked hits (objects with .text and .id)
+  text, cut, score = g.redact(text)            # or cut only the sentences that fire
 
 Backends:
   own_mmbert_v3 (default)   our fine-tune, from data/models/own_mmbert_v3/ (any own_mmbert* folder works)
@@ -188,6 +189,35 @@ class Guard:
                 for d in decisions:
                     fh.write(json.dumps(asdict(d), ensure_ascii=False) + "\n")
         return decisions
+
+    def redact(self, text: str, max_cuts: int = 12) -> tuple[str, list[str], float]:
+        """Cut the sentences that drive the score instead of dropping the document.
+
+        One sentence per step, by the same occlusion as the rationale: the sentence of the top
+        window whose removal lowers that window's score most. Steps repeat until no window
+        reaches the block threshold, or max_cuts sentences are gone. Returns the cut text, the
+        removed sentences and the final max-window score; a caller blocks the document when that
+        score still reaches the threshold."""
+        if self.model is None:
+            raise ValueError("redact needs a model backend")
+        removed: list[str] = []
+        while True:
+            w = self.windows([text])
+            top = w.loc[w.p.idxmax()]
+            if top.p < self.block or len(removed) >= max_cuts:
+                return text, removed, float(top.p)
+            s0, e0 = int(top.start), int(top.end)
+            span = text[s0:e0]
+            sents = sentences([span])
+            if sents.empty:
+                return text, removed, float(top.p)
+            j = 0
+            if len(sents) > 1:
+                cut = [span[:s] + span[e:] for s, e in zip(sents.start, sents.end)]
+                j = int(np.argmin(self._text_probs(cut)))
+            s, e = s0 + int(sents.start.iloc[j]), s0 + int(sents.end.iloc[j])
+            removed.append(text[s:e])
+            text = (text[:s].rstrip() + " " + text[e:].lstrip()).strip()
 
     def filter(self, hits: list, text_attr: str = "text", id_attr: str = "id") -> tuple[list, list[Decision]]:
         """Drop blocked hits; warned hits are kept (the caller decides how to mark them)."""

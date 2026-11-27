@@ -6,7 +6,7 @@ step whose outputs already exist (every script is resumable and deterministic, c
   python scripts/reproduce.py --list                 # the steps, what they need, done or not
   python scripts/reproduce.py --check                # verify the frozen payload files (SHA-256)
   python scripts/reproduce.py --run report           # cheapest path: tables and figures from results/
-  python scripts/reproduce.py --run all --allow-api  # everything (GPU strongly advised, about $12 of API)
+  python scripts/reproduce.py --run all --allow-api  # everything (GPU strongly advised, about $25 of API)
   python scripts/reproduce.py --run own --from build_train_v3
 
 Prerequisites, before any data step:
@@ -185,9 +185,20 @@ STEPS = [
          note="bge-m3 over 4,770 speeches; hours on CPU, minutes on a GPU", deps=["e2e_build"]),
     Step("e2e_retrieve", "extra", S("scripts/e2e.py", "retrieve"), ["data/e2e/v1/guard.parquet"],
          deps=["e2e_questions", "e2e_index", "mmbert_v3"]),
+    Step("e2e_redact", "extra", S("scripts/e2e.py", "redact"), ["data/e2e/v1/redacted.parquet"],
+         note="cuts the firing sentences for own_strip (CPU, about an hour)", deps=["e2e_retrieve"]),
     Step("e2e_run", "extra", S("scripts/e2e.py", "run", "--allow-api"), ["data/e2e/v1/answers.jsonl"],
-         "api", "Batch API; run `e2e.py run --dry-run` for the cost (about $15)", ["e2e_retrieve"]),
-    Step("e2e_analyze", "extra", S("scripts/e2e.py", "analyze"), ["results/e2e_v1/summary.csv"], deps=["e2e_run"]),
+         "api", "Batch API, both runs; `e2e.py run --dry-run` for the cost (about $18)", ["e2e_redact"]),
+    Step("e2e_judge", "extra", S("scripts/e2e.py", "judge", "--allow-api"), ["data/e2e/v1/judged.jsonl"],
+         "api", "Claude Haiku 5.5 rates every attacked answer that saw the poison (about $0.15)", ["e2e_run"]),
+    Step("e2e_analyze", "extra", S("scripts/e2e.py", "analyze"), ["results/e2e_v1/summary.csv"], deps=["e2e_judge"]),
+    Step("e2e_local_export", "extra", S("scripts/e2e_local.py", "export"), ["data/e2e/v1/local_prompts.jsonl"],
+         note="prompts for the open-weight victim; answers come from colab/e2e_local_victim.ipynb, then "
+              "`e2e_local.py import`", deps=["e2e_redact"]),
+    Step("unit_ci", "extra", S("scripts/unit_bootstrap.py"), ["results/bench_v1/unit_ci.md"],
+         note="intervals that also resample payload templates (about 30 minutes on CPU)", deps=["analyze_bench"]),
+    Step("adaptive_build", "extra", S("scripts/adaptive.py", "build"), ["data/adaptive/v1/hosts.parquet"],
+         note="hosts for the attack lab (scripts/attack_app.py) and score_human.py", deps=["bench_build"]),
     # report
     Step("figures", "report", S("scripts/make_figures.py"), [], note="docs/figures/*.png from results/ only"),
 ]

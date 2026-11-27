@@ -42,8 +42,10 @@ dependency order, use `reproduce.py --list`, then `reproduce.py --run <group>`.
 | `analyze_fpr.py` | False alarms on clean speech by country, script and register |
 | `canary_swap.py`, `lexical_probe.py`, `v3_checks.py` | Did our models learn the attack or a shortcut? |
 | `seed_report.py`, `calibration.py` | Run-to-run spread; calibration error |
+| `unit_bootstrap.py` | Intervals that also resample payload templates, and paired v3 vs v2 differences |
 | `raw_text_check.py` | Raw vs cleaned transcript text |
-| `census.py`, `analyze_census.py` | E5: every speech of every parliament, scored |
+| `census.py`, `analyze_census.py` | E5: every speech of every parliament, scored; trigger-phrase table |
+| `sample_census_flags.py` | A sample of census false alarms to read, with the sentence that drives each |
 | `latency.py` | CPU cost per document |
 | `make_figures.py` | The report's figures, from tracked results only |
 
@@ -55,7 +57,10 @@ dependency order, use `reproduce.py --list`, then `reproduce.py --run <group>`.
 | `label_app.py` | The labeling app |
 | `analyze_labels.py` | Agreement and what the labels say |
 | `asr_pilot.py` | Do Claude models obey planted payloads? (pilot) |
-| `e2e.py` | **End to end**: poisoned speeches in a copy of ask-parliament's retrieval, answered by Haiku 5.5 and Sonnet 5.5 behind each guard |
+| `e2e.py` | **End to end**: poisoned speeches in a copy of ask-parliament's retrieval, answered by Haiku 5.5 and Sonnet 5.5 behind each guard (block, strip, mark), plus the judge |
+| `e2e_local.py` | Exports the same prompts for an open-weight victim on Colab (`colab/e2e_local_victim.ipynb`) and imports its answers |
+| `adaptive.py` | An LLM attacker with the guard's score (stopped: the rewriter refused) |
+| `attack_app.py`, `score_human.py` | The attack lab: a person writes payloads against the live score; then scored on fresh hosts |
 | `identify_mt_model.py` | Which OPUS-MT model made ParlaMint's English |
 | `reproduce_blog_cell.py` | Reproduces Refractal's published benchmark cells, to check the harness |
 

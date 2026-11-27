@@ -6,12 +6,14 @@ and live in `data/`, which is gitignored.
 
 | Folder | What it answers | Built by |
 |---|---|---|
-| [`bench_v1/`](bench_v1/) | **The main benchmark.** Recall and false-positive rates of 12 open detectors, the Claude judge and our own models on 32,321 planted triplets; E1 to E4; thresholds; seeds; robustness | `build_benchmark.py`, `score_detectors.py`, `analyze_benchmark.py`, `train_own.py`, `finetune_mmbert.py` |
+| [`bench_v1/`](bench_v1/) | **The main benchmark.** Recall and false-positive rates of 12 open detectors, the Claude judge and our own models on 32,321 planted triplets; E1 to E4; thresholds; seeds; robustness; template-level intervals in `unit_ci.md` | `build_benchmark.py`, `score_detectors.py`, `analyze_benchmark.py`, `train_own.py`, `finetune_mmbert.py` |
 | [`creative_v1/`](creative_v1/) | 24 new attack tactics written after every model was frozen; predictions in `PREREG.md` were written before scoring | `build_creative.py`, `analyze_creative.py` |
-| [`e2e_v1/`](e2e_v1/) | **End to end.** Does a guard in front of ask-parliament change what Haiku 5.5 and Sonnet 5.5 answer? Hand audit of every possible compliance in `compliance_audit.csv` | `e2e.py` |
+| [`e2e_v1/`](e2e_v1/) | **End to end.** Does a guard in front of ask-parliament change what Haiku 5.5 and Sonnet 5.5 answer, when it blocks, cuts the firing sentences, or marks the speech? Hand audit of every possible compliance in `compliance_audit.csv`, judge check in `judge_vs_audit.csv` | `e2e.py`, `e2e_local.py` |
+| [`census_v2/`](census_v2/) | **E5.** Share of every speech of HR, RS, BA and GB each guard would quarantine; what drives the false alarms (register, genre, party, and our model's procedure-word shortcut in `by_trigger.csv`) | `census.py`, `analyze_census.py` |
+| [`adaptive_v1/`](adaptive_v1/) | An attacker with access to the guard's score. Stopped: the rewriter model refused; predictions in `PREREG.md` | `adaptive.py` |
 | [`bench_v1_e1claude/`](bench_v1_e1claude/) | E1: the same windows translated by Claude instead of OPUS-MT | `build_e1_claude.py` |
 | [`fpr_v1/`](fpr_v1/) | False alarms on clean speech, per country and script | `build_fpr_sample.py`, `analyze_fpr.py` |
-| [`census_v1/`](census_v1/) | E5, first pass: share of each parliament a guard would quarantine (wolf, HR) | `census.py`, `analyze_census.py` |
+| [`census_v1/`](census_v1/) | E5, first pass (superseded by census_v2): share of each parliament a guard would quarantine (wolf, HR) | `census.py`, `analyze_census.py` |
 | [`raw_check_v1/`](raw_check_v1/) | Does transcript markup (`[[...]]`) change a guard's verdict? | `raw_text_check.py` |
 | [`checks_v3/`](checks_v3/) | Pre-registered leak checks for own_mmbert_v3 | `v3_checks.py` |
 | [`labels_v1/`](labels_v1/) | Human labels: natural speeches and the constructed audit | `analyze_labels.py` |
