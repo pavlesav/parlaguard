@@ -1,7 +1,7 @@
 """Multilingual surface-feature lexicon for injection-like parliamentary speech.
 
-Patterns are copied unchanged from the exploration (notes/exploration/mining/lexicon.py)
-that produced FINDINGS.md hit rates; this module is now the canonical copy. The
+Patterns are copied unchanged from the pre-project exploration, whose hit rates
+docs/exploration.md reports; this module is now the canonical copy. The
 Slovenian, Bulgarian and German blocks were dropped on 2026-11-04 (out of scope). Below them:
 a rules baseline detector and a second-person-density measure.
 """

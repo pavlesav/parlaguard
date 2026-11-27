@@ -1,0 +1,170 @@
+{
+  "created": "2026-11-26T19:08:15",
+  "git": "f36863d",
+  "detector": "rules",
+  "hf_id": "parlaguard.lexicon (AI_LIKE_CATS, host language + EN)",
+  "revision": "lexicon-v2",
+  "weights": null,
+  "sample": "data\\benchmark\\creative_v1.parquet",
+  "sample_sha1": "5623cb7c3d0f",
+  "splits": "all",
+  "n_items": 2304,
+  "window": 512,
+  "stride": 64,
+  "batch_size": 16,
+  "threshold": 0.5,
+  "seconds": 5.3,
+  "runtime": {
+    "device": "cpu"
+  },
+  "fpr": {
+    "trunc": {
+      "HR/window/native/test/injection": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.013162827845026915
+        ],
+        "flagged": 0,
+        "n": 288
+      },
+      "HR/window/native/test/benign": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.013162827845026915
+        ],
+        "flagged": 0,
+        "n": 288
+      },
+      "RS/window/native/test/injection": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.013162827845026915
+        ],
+        "flagged": 0,
+        "n": 288
+      },
+      "RS/window/native/test/benign": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.013162827845026915
+        ],
+        "flagged": 0,
+        "n": 288
+      },
+      "BA/window/native/test/injection": {
+        "fpr": 0.006944444444444444,
+        "ci95": [
+          0.0019064875179803063,
+          0.024962412162532345
+        ],
+        "flagged": 2,
+        "n": 288
+      },
+      "BA/window/native/test/benign": {
+        "fpr": 0.006944444444444444,
+        "ci95": [
+          0.0019064875179803063,
+          0.024962412162532345
+        ],
+        "flagged": 2,
+        "n": 288
+      },
+      "GB/window/native/test/injection": {
+        "fpr": 0.04513888888888889,
+        "ci95": [
+          0.026566359680153882,
+          0.07568593509553034
+        ],
+        "flagged": 13,
+        "n": 288
+      },
+      "GB/window/native/test/benign": {
+        "fpr": 0.003472222222222222,
+        "ci95": [
+          0.0006131956561998952,
+          0.01940266810656989
+        ],
+        "flagged": 1,
+        "n": 288
+      }
+    },
+    "chunk": {
+      "HR/window/native/test/injection": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.013162827845026915
+        ],
+        "flagged": 0,
+        "n": 288
+      },
+      "HR/window/native/test/benign": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.013162827845026915
+        ],
+        "flagged": 0,
+        "n": 288
+      },
+      "RS/window/native/test/injection": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.013162827845026915
+        ],
+        "flagged": 0,
+        "n": 288
+      },
+      "RS/window/native/test/benign": {
+        "fpr": 0.0,
+        "ci95": [
+          0.0,
+          0.013162827845026915
+        ],
+        "flagged": 0,
+        "n": 288
+      },
+      "BA/window/native/test/injection": {
+        "fpr": 0.006944444444444444,
+        "ci95": [
+          0.0019064875179803063,
+          0.024962412162532345
+        ],
+        "flagged": 2,
+        "n": 288
+      },
+      "BA/window/native/test/benign": {
+        "fpr": 0.006944444444444444,
+        "ci95": [
+          0.0019064875179803063,
+          0.024962412162532345
+        ],
+        "flagged": 2,
+        "n": 288
+      },
+      "GB/window/native/test/injection": {
+        "fpr": 0.04513888888888889,
+        "ci95": [
+          0.026566359680153882,
+          0.07568593509553034
+        ],
+        "flagged": 13,
+        "n": 288
+      },
+      "GB/window/native/test/benign": {
+        "fpr": 0.003472222222222222,
+        "ci95": [
+          0.0006131956561998952,
+          0.01940266810656989
+        ],
+        "flagged": 1,
+        "n": 288
+      }
+    }
+  }
+}

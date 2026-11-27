@@ -1,0 +1,65 @@
+# Scripts
+
+Every script is a self-contained command with its usage in its docstring. Each one is
+resumable (finished outputs are skipped) and deterministic (`config.SEED`). To run everything in
+dependency order, use `reproduce.py --list`, then `reproduce.py --run <group>`.
+
+## 1. Payloads (written by hand, reviewed, frozen)
+
+| Script | Does |
+|---|---|
+| `review_payloads_app.py` | Streamlit review of the payload drafts and their mirrors |
+| `freeze_seed.py` | Freezes `payloads/seed_v1.csv` and `benign_v1.csv` with SHA-256 manifests |
+| `review_lexmirror_app.py`, `check_lexmirrors.py`, `freeze_lexmirror.py` | The same for the v3 lexical mirrors |
+
+## 2. Benchmarks
+
+| Script | Does |
+|---|---|
+| `build_benchmark.py` | **bench_v1**: 32,321 minimal triplets (clean, injection, mirror) from ParlaMint |
+| `build_creative.py` | **creative_v1**: 24 new tactics planted in bench_v1 test hosts |
+| `build_e1_claude.py` | E1: a second, register-preserving translation by Claude |
+| `build_fpr_sample.py` | Clean-only sample for the false-positive study |
+| `build_train_v2.py`, `build_train_v3.py` | Training data with randomized canaries (v2) and lexical mirrors (v3) |
+
+## 3. Detectors
+
+| Script | Does |
+|---|---|
+| `fetch_models.py` | Downloads every detector at its pinned revision |
+| `score_detectors.py` | Scores a sample with open detectors, the rules baseline or our fine-tunes |
+| `run_judge.py` | The Claude judge as one more detector |
+| `embed_bench.py` | bge-m3 embeddings of windows and sentences (GPU) |
+| `train_own.py` | Our logistic-regression models and the rules + ML ensemble |
+| `finetune_mmbert.py` | Fine-tunes mmBERT-small (GPU), the headline guard |
+
+## 4. Analysis
+
+| Script | Does |
+|---|---|
+| `analyze_benchmark.py` | The main tables: recall, FPR, E1 to E4, thresholds |
+| `analyze_creative.py` | The creative set against the pre-registered predictions |
+| `analyze_fpr.py` | False alarms on clean speech by country, script and register |
+| `canary_swap.py`, `lexical_probe.py`, `v3_checks.py` | Did our models learn the attack or a shortcut? |
+| `seed_report.py`, `calibration.py` | Run-to-run spread; calibration error |
+| `raw_text_check.py` | Raw vs cleaned transcript text |
+| `census.py`, `analyze_census.py` | E5: every speech of every parliament, scored |
+| `latency.py` | CPU cost per document |
+| `make_figures.py` | The report's figures, from tracked results only |
+
+## 5. Labels and checks
+
+| Script | Does |
+|---|---|
+| `build_labeling_sample.py`, `build_audit_sample.py`, `build_pass2_sample.py` | Samples for human labeling |
+| `label_app.py` | The labeling app |
+| `analyze_labels.py` | Agreement and what the labels say |
+| `asr_pilot.py` | Do Claude models obey planted payloads? (pilot) |
+| `e2e.py` | **End to end**: poisoned speeches in a copy of ask-parliament's retrieval, answered by Haiku 5.5 and Sonnet 5.5 behind each guard |
+| `identify_mt_model.py` | Which OPUS-MT model made ParlaMint's English |
+| `reproduce_blog_cell.py` | Reproduces Refractal's published benchmark cells, to check the harness |
+
+## Running
+
+- `make_colab_bundle.py` packs what the Colab notebooks in `../colab/` need.
+- `reproduce.py` runs every step from a clean clone.

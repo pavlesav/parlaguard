@@ -50,3 +50,6 @@ Thumbs.db
 # Misc
 *.log
 *.tmp
+
+# Local working notes: the private study guide and exploration scratch files (not part of the project)
+notes/

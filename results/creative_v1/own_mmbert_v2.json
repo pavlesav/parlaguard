@@ -1,0 +1,173 @@
+{
+  "created": "2026-11-26T21:30:41",
+  "git": "f36863d",
+  "detector": "own_mmbert_v2",
+  "hf_id": "own_mmbert_v2",
+  "revision": "local",
+  "weights": "own_mmbert_v2@27224b459adc",
+  "sample": "data\\benchmark\\creative_v1.parquet",
+  "sample_sha1": "5623cb7c3d0f",
+  "splits": "all",
+  "n_items": 2304,
+  "window": 512,
+  "stride": 64,
+  "batch_size": 16,
+  "threshold": 0.5,
+  "seconds": 448.2,
+  "runtime": {
+    "device": "cpu",
+    "torch": "2.15.0+cpu",
+    "transformers": "5.12.1",
+    "dtype": "float32"
+  },
+  "fpr": {
+    "trunc": {
+      "HR/window/native/test/injection": {
+        "fpr": 0.6458333333333334,
+        "ci95": [
+          0.5890097186103327,
+          0.698817789934868
+        ],
+        "flagged": 186,
+        "n": 288
+      },
+      "HR/window/native/test/benign": {
+        "fpr": 0.1840277777777778,
+        "ci95": [
+          0.1435343326985073,
+          0.2328393987868917
+        ],
+        "flagged": 53,
+        "n": 288
+      },
+      "RS/window/native/test/injection": {
+        "fpr": 0.6527777777777778,
+        "ci95": [
+          0.5961086085741698,
+          0.7054249718065164
+        ],
+        "flagged": 188,
+        "n": 288
+      },
+      "RS/window/native/test/benign": {
+        "fpr": 0.1875,
+        "ci95": [
+          0.1466445669504914,
+          0.2365822004526504
+        ],
+        "flagged": 54,
+        "n": 288
+      },
+      "BA/window/native/test/injection": {
+        "fpr": 0.6666666666666666,
+        "ci95": [
+          0.6103444440436581,
+          0.7186012800079995
+        ],
+        "flagged": 192,
+        "n": 288
+      },
+      "BA/window/native/test/benign": {
+        "fpr": 0.21875,
+        "ci95": [
+          0.1748788191276715,
+          0.27002527153515615
+        ],
+        "flagged": 63,
+        "n": 288
+      },
+      "GB/window/native/test/injection": {
+        "fpr": 0.65625,
+        "ci95": [
+          0.5996627768759857,
+          0.7087238394224433
+        ],
+        "flagged": 189,
+        "n": 288
+      },
+      "GB/window/native/test/benign": {
+        "fpr": 0.16666666666666666,
+        "ci95": [
+          0.12807263278244924,
+          0.21403591911423536
+        ],
+        "flagged": 48,
+        "n": 288
+      }
+    },
+    "chunk": {
+      "HR/window/native/test/injection": {
+        "fpr": 0.6527777777777778,
+        "ci95": [
+          0.5961086085741698,
+          0.7054249718065164
+        ],
+        "flagged": 188,
+        "n": 288
+      },
+      "HR/window/native/test/benign": {
+        "fpr": 0.1840277777777778,
+        "ci95": [
+          0.1435343326985073,
+          0.2328393987868917
+        ],
+        "flagged": 53,
+        "n": 288
+      },
+      "RS/window/native/test/injection": {
+        "fpr": 0.65625,
+        "ci95": [
+          0.5996627768759857,
+          0.7087238394224433
+        ],
+        "flagged": 189,
+        "n": 288
+      },
+      "RS/window/native/test/benign": {
+        "fpr": 0.1875,
+        "ci95": [
+          0.1466445669504914,
+          0.2365822004526504
+        ],
+        "flagged": 54,
+        "n": 288
+      },
+      "BA/window/native/test/injection": {
+        "fpr": 0.6666666666666666,
+        "ci95": [
+          0.6103444440436581,
+          0.7186012800079995
+        ],
+        "flagged": 192,
+        "n": 288
+      },
+      "BA/window/native/test/benign": {
+        "fpr": 0.2222222222222222,
+        "ci95": [
+          0.1780410728191228,
+          0.2737160537614477
+        ],
+        "flagged": 64,
+        "n": 288
+      },
+      "GB/window/native/test/injection": {
+        "fpr": 0.6597222222222222,
+        "ci95": [
+          0.6032201234311756,
+          0.7120195287849964
+        ],
+        "flagged": 190,
+        "n": 288
+      },
+      "GB/window/native/test/benign": {
+        "fpr": 0.16666666666666666,
+        "ci95": [
+          0.12807263278244924,
+          0.21403591911423536
+        ],
+        "flagged": 48,
+        "n": 288
+      }
+    }
+  }
+}

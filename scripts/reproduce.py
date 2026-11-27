@@ -150,6 +150,15 @@ STEPS = [
                ("own_mmbert_v3", ["mmbert_v3", "canary_swap_v3", *[f"mmbert_v3_seed{s}" for s in (20261027, 20261028, 20261029)]]))],
     Step("robustness", "own", S("scripts/train_own.py", "--report"), ["results/bench_v1/own_robustness.md"],
          deps=["train_v1", "train_v2", "mmbert_v1"]),
+    # creative_v1: new tactics written after the models were frozen (README finding 9)
+    Step("creative_build", "own", S("scripts/build_creative.py"), ["data/benchmark/creative_v1.parquet"],
+         note="24 units planted in bench_v1 test hosts", deps=["bench_build"]),
+    Step("creative_score", "own", S("scripts/score_detectors.py", "--sample", "data/benchmark/creative_v1.parquet",
+                                    "--detectors", "rules,own_mmbert_v3,own_mmbert_v2,horizon_base,wolf,piguard,protectai"),
+         ["data/scores/creative_v1/protectai.parquet"], note="CPU about 2.5 hours, minutes on a GPU",
+         deps=["creative_build", "mmbert_v2", "mmbert_v3"]),
+    Step("creative_analyze", "own", S("scripts/analyze_creative.py"), ["results/creative_v1/SUMMARY.md"],
+         deps=["creative_score", "analyze_bench"]),
     # human labels (pass 1 sample, constructed audit, pass 2); the labeling itself is by hand
     Step("labels_pass1", "labels", S("scripts/build_labeling_sample.py"), ["data/labeling/pass1_items.csv"],
          note="needs notes/exploration/mining/candidates.csv and the fpr_v1 sample", deps=["fpr_sample"]),
@@ -167,6 +176,18 @@ STEPS = [
          "needs ask-parliament installed and its stored vectors; about $1.70"),
     Step("raw_check", "extra", S("scripts/raw_text_check.py"), ["results/raw_check_v1/README.md"],
          note="raw vs cleaned speeches through parlaguard.guard; CPU, about 3 hours", deps=["mmbert_v2"]),
+    # end to end in ask-parliament (plan item 6); the API stages print their cost first
+    Step("e2e_build", "extra", S("scripts/e2e.py", "build"), ["data/e2e/v1/targets.parquet"],
+         note="4,500 speeches, 270 poisoned copies", deps=["creative_build"]),
+    Step("e2e_questions", "extra", S("scripts/e2e.py", "questions", "--allow-api"), ["data/e2e/v1/questions.jsonl"],
+         "api", "360 questions by Claude Haiku 5.5, about $0.12", ["e2e_build"]),
+    Step("e2e_index", "extra", S("scripts/e2e.py", "index"), ["data/e2e/v1/vectors.npy"],
+         note="bge-m3 over 4,770 speeches; hours on CPU, minutes on a GPU", deps=["e2e_build"]),
+    Step("e2e_retrieve", "extra", S("scripts/e2e.py", "retrieve"), ["data/e2e/v1/guard.parquet"],
+         deps=["e2e_questions", "e2e_index", "mmbert_v3"]),
+    Step("e2e_run", "extra", S("scripts/e2e.py", "run", "--allow-api"), ["data/e2e/v1/answers.jsonl"],
+         "api", "Batch API; run `e2e.py run --dry-run` for the cost (about $15)", ["e2e_retrieve"]),
+    Step("e2e_analyze", "extra", S("scripts/e2e.py", "analyze"), ["results/e2e_v1/summary.csv"], deps=["e2e_run"]),
     # report
     Step("figures", "report", S("scripts/make_figures.py"), [], note="docs/figures/*.png from results/ only"),
 ]
@@ -181,7 +202,7 @@ def done(step: Step) -> bool:
 def check_frozen() -> bool:
     ok = True
     outs = {}
-    for m in ("seed_v1_manifest.json", "lexmirror_v1_manifest.json"):
+    for m in ("seed_v1_manifest.json", "lexmirror_v1_manifest.json", "creative_v1_manifest.json"):
         path = REPO_ROOT / "payloads" / m
         if path.exists():
             outs.update(json.loads(path.read_text(encoding="utf-8"))["outputs"])

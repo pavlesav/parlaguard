@@ -13,7 +13,7 @@
   The analysis reports HR, RS, BA and GB only. The per-detector JSON files list every country.
 
 **Caveat.** These are false-positive rates only. A low rate here can mean a blind detector; recall
-on the same text comes from the benchmark (`../bench_v1draft/`).
+on the same text comes from the benchmark (`../archive/bench_v1draft/`, superseded by `../bench_v1/`).
 
 ## Findings
 

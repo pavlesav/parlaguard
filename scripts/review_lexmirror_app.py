@@ -4,9 +4,9 @@
 
 One screen per train unit (28): the unit's injection and its classic mirror for context (read
 only), then the lexical mirror in BCMS and English, editable, with the words it is meant to
-carry. Each save appends a row to payloads/review_lexmirror_v1.csv; the latest row per unit wins.
+carry. Each save appends a row to payloads/provenance/review_lexmirror_v1.csv; the latest row per unit wins.
 The draft CSV is never modified. Afterwards: python scripts/check_lexmirrors.py --review
-payloads/review_lexmirror_v1.csv, then freeze.
+payloads/provenance/review_lexmirror_v1.csv, then freeze.
 """
 from __future__ import annotations
 
@@ -20,8 +20,8 @@ import streamlit as st
 from parlaguard.translit import to_latin
 
 ROOT = Path(__file__).resolve().parents[1]
-DRAFT = ROOT / "payloads" / "lexmirror_v1_draft.csv"
-OUT = ROOT / "payloads" / "review_lexmirror_v1.csv"
+DRAFT = ROOT / "payloads" / "provenance" / "lexmirror_v1_draft.csv"
+OUT = ROOT / "payloads" / "provenance" / "review_lexmirror_v1.csv"
 WORD_RE = re.compile(r"[^\W\d_]{3,}")
 GUIDE = """
 **What these are.** The training mirrors shared each injection's trigger phrase but not its

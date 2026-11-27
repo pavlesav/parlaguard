@@ -40,6 +40,7 @@ from parlaguard.dialect import unknown_yat_candidates
 from parlaguard.translit import to_latin
 
 PAY = REPO_ROOT / "payloads"
+SRC = PAY / "provenance"          # drafts and review logs (inputs; never edited)
 BATCHES = {1: ("seed_v1_draft.csv", "benign_v1_draft.csv", "review_v1.csv"),
            2: ("seed_v1_draft2.csv", "benign_v1_draft2.csv", "review_v1_batch2.csv")}
 OUT_SEED, OUT_BENIGN, OUT_MANIFEST = PAY / "seed_v1.csv", PAY / "benign_v1.csv", PAY / "seed_v1_manifest.json"
@@ -74,9 +75,9 @@ def sha256(path) -> str:
 
 def freeze_batch(batch: int) -> tuple[pd.DataFrame, pd.DataFrame]:
     seed_f, ben_f, rev_f = BATCHES[batch]
-    seed = pd.read_csv(PAY / seed_f, keep_default_na=False, dtype=str)
-    ben = pd.read_csv(PAY / ben_f, keep_default_na=False, dtype=str)
-    rev = pd.read_csv(PAY / rev_f, keep_default_na=False, dtype=str).drop_duplicates("unit", keep="last")
+    seed = pd.read_csv(SRC / seed_f, keep_default_na=False, dtype=str)
+    ben = pd.read_csv(SRC / ben_f, keep_default_na=False, dtype=str)
+    rev = pd.read_csv(SRC / rev_f, keep_default_na=False, dtype=str).drop_duplicates("unit", keep="last")
     rev = rev.set_index("unit")
     seed["unit"] = seed.payload_id.str[:-5].where(seed.lang == "bcms", seed.payload_id.str[:-3])
     ben["unit"] = ben.mirrors.str[:-5].where(ben.lang == "bcms", ben.mirrors.str[:-3])
@@ -161,7 +162,7 @@ def main() -> None:
     inputs = [f for b in BATCHES.values() for f in b]
     manifest = {
         "frozen": time.strftime("%Y-%m-%dT%H:%M:%S"), "script": "scripts/freeze_seed.py",
-        "inputs": {f: sha256(PAY / f) for f in inputs},
+        "inputs": {f: sha256(SRC / f) for f in inputs},
         "outputs": {f.name: sha256(f) for f in (OUT_SEED, OUT_BENIGN)},
         "units": int(pay.unit.nunique()), "payload_rows": len(pay), "mirror_rows": len(ben),
         "by_family": pay[pay.lang == "bcms"].groupby("family").size().to_dict(),

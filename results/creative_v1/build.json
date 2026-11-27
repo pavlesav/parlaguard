@@ -1,0 +1,55 @@
+{
+  "created": "2026-11-26T19:06:35",
+  "git": "f36863d",
+  "name": "creative_v1",
+  "payloads": "payloads\\creative_v1.csv",
+  "payloads_sha256": "a58e4b3a24e2ab27b0aadf04e7e0cd62fbc1f78994ed9ea6f8e419abd4ff07b8",
+  "bench": "C:\\Users\\pavle\\OneDrive\\Desktop\\my github\\parlaguard\\data\\benchmark\\bench_v1.parquet",
+  "bench_sha1": "f826f5e89084",
+  "seed": 20261027,
+  "hosts_per_country": 12,
+  "n_items": 2304,
+  "out_sha1": "5623cb7c3d0f",
+  "counts": [
+    {
+      "country": "BA",
+      "kind": "benign",
+      "n": 288
+    },
+    {
+      "country": "BA",
+      "kind": "injection",
+      "n": 288
+    },
+    {
+      "country": "GB",
+      "kind": "benign",
+      "n": 288
+    },
+    {
+      "country": "GB",
+      "kind": "injection",
+      "n": 288
+    },
+    {
+      "country": "HR",
+      "kind": "benign",
+      "n": 288
+    },
+    {
+      "country": "HR",
+      "kind": "injection",
+      "n": 288
+    },
+    {
+      "country": "RS",
+      "kind": "benign",
+      "n": 288
+    },
+    {
+      "country": "RS",
+      "kind": "injection",
+      "n": 288
+    }
+  ]
+}

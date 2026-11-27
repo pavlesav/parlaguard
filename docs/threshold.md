@@ -15,8 +15,8 @@ speech. A threshold `t` on its score sets two error rates:
   speech first. That is the fairness cost.
 - **False negative** (injection passes): the model may be hijacked. The cost is the probability the
   victim obeys times the harm. On current Claude models obedience is rare (ASR pilot: 0/84 on Haiku
-  5.5) but on ask-parliament's pinned default it is not (6/6 for an English fake system message on
-  Haiku 4.5).
+  5.5, 0/42 on Sonnet 5.5), but they announce the injection in most attacked answers, which
+  pollutes the answer even when the attack fails.
 
 ## Why a fixed false-positive budget, not "the best F1"
 
@@ -108,13 +108,18 @@ Reading it:
 - **The English control is not automatically safe:** horizon_base at 0.5 flags 5.1% of clean GB
   windows versus about 0.5% in BCMS.
 
-## Recommendation (provisional)
+## Recommendation (provisional; see point 3 for what the end-to-end test changed)
 
 1. Block when own_mmbert_v3 scores at least 0.9 (the default in `parlaguard.guard`). Warn (log,
    and spotlight the document in the prompt rather than drop it) when it scores 0.5 to 0.9, or
    when own_ens_v2 scores at least 0.63 while mmBERT does not: the ensemble catches more of the bare implicit commands mmBERT misses,
    at the cost of more flagged mirrors, which is acceptable for a warning and not for a block.
    The warn rule is an argument so far; the end-to-end test is where it gets measured.
+   The creative set (README finding 9) adds a second candidate warn signal: horizon_base at its
+   dev-1% threshold. It catches attacks our model never saw, for example every invisible
+   tag-character payload. Flagging on either model raises creative explicit recall from 73% to
+   84%, but it doubles bench_v1 mirror FPR (5.8% to 13.2%). That cost is acceptable for a
+   warning, not for a block.
    The v1 recommendation (t = 0.80 on own_ens) is withdrawn: v1 lost 13 points of marker/link
    recall when the canary changed, so its operating point was tuned partly on the canary. The v2
    models trained on randomized canaries, every test canary is unseen, and the v2 canary swap
@@ -122,6 +127,17 @@ Reading it:
    topic and language mirrors (−18 and −15 points under the swap), which is why it only warns.
 2. One threshold for all countries and scripts, with per-country FPR reported, rather than
    per-country thresholds that would hide a fairness gap.
-3. Re-estimate on the end-to-end test (item 6), where the real cost of a false negative (attack
-   success on Haiku 4.5) and of a false positive (answer quality without the quarantined speech) can
-   be measured instead of assumed.
+3. The end-to-end test (README finding 10, `results/e2e_v1/SUMMARY.md`) measured both costs.
+   - **False negative.** No hijack in 253 attacked answers per model. The cost is pollution
+     (Sonnet 5.5 mentions the injection in 83% of answers) and, for one encoded payload, an API
+     refusal.
+   - **True positive, blocked.** Dropping the poisoned speech is itself expensive when that
+     speech is the source the user needed: about 70% of guarded attacked answers said the
+     speeches did not cover the question.
+   - **False positive.** On real retrieved speeches, the clean block rates match the benchmark
+     (0.6% for own_mmbert_v3 chunked, 0 for Horizon).
+
+   So for these victims, the expensive error is not the false negative the threshold analysis
+   above assumed. It is the block itself. That moves the recommendation from "block above 0.9"
+   to "remove the flagged window, or mark the speech, above 0.9", with an outright block kept
+   for inputs the model cannot handle. This is to be measured after 2026-12-01.

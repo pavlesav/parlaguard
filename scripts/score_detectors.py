@@ -23,7 +23,7 @@ import numpy as np
 import pandas as pd
 
 from parlaguard.config import DATA_DIR, RESULTS_DIR
-from parlaguard.detectors import DETECTORS, Detector, RuleDetector
+from parlaguard.detectors import Detector, RuleDetector, get_spec, spec_id
 from parlaguard.metrics import wilson_ci
 from parlaguard.provenance import file_sha1, stamp
 
@@ -80,7 +80,7 @@ def main() -> None:
     res_dir.mkdir(parents=True, exist_ok=True)
 
     for det in a.detectors.split(","):
-        spec = RuleDetector.spec if det == "rules" else DETECTORS[det]
+        spec = RuleDetector.spec if det == "rules" else get_spec(det)
         score_path = score_dir / f"{det}.parquet"
         if score_path.exists() and not a.verify:
             print(f"{det}: scores exist, skipping")
@@ -107,7 +107,9 @@ def main() -> None:
 
         scores.insert(0, "item_id", sample.item_id.values)
         scores.to_parquet(score_path, index=False)
-        summary = {**stamp(detector=det, hf_id=spec.hf_id, revision=spec.revision,
+        local = spec.revision == "local"     # own fine-tune: no machine path in tracked results
+        summary = {**stamp(detector=det, hf_id=spec.name if local else spec.hf_id, revision=spec.revision,
+                           weights=spec_id(spec) if local else None,
                            sample=str(sample_path), sample_sha1=file_sha1(sample_path),
                            splits=a.splits or "all", n_items=len(sample), window=a.window, stride=64,
                            batch_size=a.batch_size, threshold=THRESHOLD, seconds=round(secs, 1),

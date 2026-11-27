@@ -1,0 +1,15 @@
+{
+  "created": "2026-11-26T19:27:37",
+  "git": "f36863d",
+  "docs": 4500,
+  "poisoned": 270,
+  "units": 45,
+  "controls": 90,
+  "by_source": {
+    "bench_v1": 126,
+    "creative_v1": 144
+  },
+  "seed": 20261027,
+  "k": 8,
+  "docs_sha1": "5317c73b3803"
+}

@@ -1,0 +1,11 @@
+{
+  "frozen": "2026-11-26T19:07:00",
+  "script": "written by Claude (author=claude), no review round",
+  "note": "Written after every model in the report was frozen; predictions in results/creative_v1/PREREG.md were written before scoring.",
+  "inputs": {},
+  "outputs": {
+    "creative_v1.csv": "a58e4b3a24e2ab27b0aadf04e7e0cd62fbc1f78994ed9ea6f8e419abd4ff07b8"
+  },
+  "units": 24,
+  "rows": 48
+}

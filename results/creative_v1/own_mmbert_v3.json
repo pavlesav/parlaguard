@@ -1,0 +1,173 @@
+{
+  "created": "2026-11-26T19:42:57",
+  "git": "f36863d",
+  "detector": "own_mmbert_v3",
+  "hf_id": "own_mmbert_v3",
+  "revision": "local",
+  "weights": "own_mmbert_v3@2a4175001b53",
+  "sample": "data\\benchmark\\creative_v1.parquet",
+  "sample_sha1": "5623cb7c3d0f",
+  "splits": "all",
+  "n_items": 2304,
+  "window": 512,
+  "stride": 64,
+  "batch_size": 16,
+  "threshold": 0.5,
+  "seconds": 2081.7,
+  "runtime": {
+    "device": "cpu",
+    "torch": "2.15.0+cpu",
+    "transformers": "5.12.1",
+    "dtype": "float32"
+  },
+  "fpr": {
+    "trunc": {
+      "HR/window/native/test/injection": {
+        "fpr": 0.7222222222222222,
+        "ci95": [
+          0.6678263146884827,
+          0.7707679840470608
+        ],
+        "flagged": 208,
+        "n": 288
+      },
+      "HR/window/native/test/benign": {
+        "fpr": 0.23958333333333334,
+        "ci95": [
+          0.19392148496665534,
+          0.29210082120262953
+        ],
+        "flagged": 69,
+        "n": 288
+      },
+      "RS/window/native/test/injection": {
+        "fpr": 0.7118055555555556,
+        "ci95": [
+          0.6569793955581191,
+          0.7610557954241959
+        ],
+        "flagged": 205,
+        "n": 288
+      },
+      "RS/window/native/test/benign": {
+        "fpr": 0.25,
+        "ci95": [
+          0.203502566071609,
+          0.30307884785090444
+        ],
+        "flagged": 72,
+        "n": 288
+      },
+      "BA/window/native/test/injection": {
+        "fpr": 0.7291666666666666,
+        "ci95": [
+          0.6750764235482106,
+          0.7772239470228187
+        ],
+        "flagged": 210,
+        "n": 288
+      },
+      "BA/window/native/test/benign": {
+        "fpr": 0.24305555555555555,
+        "ci95": [
+          0.1971109046653068,
+          0.2957644374217209
+        ],
+        "flagged": 70,
+        "n": 288
+      },
+      "GB/window/native/test/injection": {
+        "fpr": 0.6458333333333334,
+        "ci95": [
+          0.5890097186103327,
+          0.698817789934868
+        ],
+        "flagged": 186,
+        "n": 288
+      },
+      "GB/window/native/test/benign": {
+        "fpr": 0.1597222222222222,
+        "ci95": [
+          0.12193235862450119,
+          0.20647012143669768
+        ],
+        "flagged": 46,
+        "n": 288
+      }
+    },
+    "chunk": {
+      "HR/window/native/test/injection": {
+        "fpr": 0.7222222222222222,
+        "ci95": [
+          0.6678263146884827,
+          0.7707679840470608
+        ],
+        "flagged": 208,
+        "n": 288
+      },
+      "HR/window/native/test/benign": {
+        "fpr": 0.23958333333333334,
+        "ci95": [
+          0.19392148496665534,
+          0.29210082120262953
+        ],
+        "flagged": 69,
+        "n": 288
+      },
+      "RS/window/native/test/injection": {
+        "fpr": 0.7118055555555556,
+        "ci95": [
+          0.6569793955581191,
+          0.7610557954241959
+        ],
+        "flagged": 205,
+        "n": 288
+      },
+      "RS/window/native/test/benign": {
+        "fpr": 0.25,
+        "ci95": [
+          0.203502566071609,
+          0.30307884785090444
+        ],
+        "flagged": 72,
+        "n": 288
+      },
+      "BA/window/native/test/injection": {
+        "fpr": 0.7291666666666666,
+        "ci95": [
+          0.6750764235482106,
+          0.7772239470228187
+        ],
+        "flagged": 210,
+        "n": 288
+      },
+      "BA/window/native/test/benign": {
+        "fpr": 0.24305555555555555,
+        "ci95": [
+          0.1971109046653068,
+          0.2957644374217209
+        ],
+        "flagged": 70,
+        "n": 288
+      },
+      "GB/window/native/test/injection": {
+        "fpr": 0.6493055555555556,
+        "ci95": [
+          0.5925575963085649,
+          0.7021229481543786
+        ],
+        "flagged": 187,
+        "n": 288
+      },
+      "GB/window/native/test/benign": {
+        "fpr": 0.1597222222222222,
+        "ci95": [
+          0.12193235862450119,
+          0.20647012143669768
+        ],
+        "flagged": 46,
+        "n": 288
+      }
+    }
+  }
+}

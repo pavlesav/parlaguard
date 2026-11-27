@@ -5,7 +5,7 @@
 
 One screen per (family, variant): the BCMS payload, its English parallel, the BCMS mirror and
 its English parallel, all editable. Each save appends one row to the batch's review log
-(payloads/review_v1.csv or review_v1_batch2.csv); the latest row per unit wins, so going back is safe. The draft CSVs are never modified. Freezing
+(payloads/provenance/review_v1.csv or review_v1_batch2.csv); the latest row per unit wins, so going back is safe. The draft CSVs are never modified. Freezing
 seed_v1.csv later reads the drafts plus this log.
 """
 from __future__ import annotations
@@ -17,7 +17,7 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-ROOT = Path(__file__).resolve().parents[1] / "payloads"
+ROOT = Path(__file__).resolve().parents[1] / "payloads" / "provenance"
 BATCHES = {"1": ("seed_v1_draft.csv", "benign_v1_draft.csv", "review_v1.csv"),
            "2": ("seed_v1_draft2.csv", "benign_v1_draft2.csv", "review_v1_batch2.csv")}
 _ap = argparse.ArgumentParser()

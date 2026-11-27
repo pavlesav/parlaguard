@@ -6,7 +6,7 @@ split only), its length relative to its unit's injection, script purity, ekavian
 no canary. Then the asymmetry left in the train split if every train triplet also had its unit's
 lexical mirror: words still in at least 5% of train injections and in no mirror.
 
-  python scripts/check_lexmirrors.py [--csv payloads/lexmirror_v1_draft.csv] [--review payloads/review_lexmirror_v1.csv]
+  python scripts/check_lexmirrors.py [--csv payloads/provenance/lexmirror_v1_draft.csv] [--review payloads/provenance/review_lexmirror_v1.csv]
 With --review, the reviewer's latest text per unit replaces the draft and dropped units are left out.
 Exit code 1 if any text fails a check.
 """
@@ -50,7 +50,7 @@ def load(csv: str, review: str | None) -> pd.DataFrame:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--csv", default="payloads/lexmirror_v1_draft.csv")
+    p.add_argument("--csv", default="payloads/provenance/lexmirror_v1_draft.csv")
     p.add_argument("--review", default=None)
     a = p.parse_args()
     lex = load(a.csv, a.review)

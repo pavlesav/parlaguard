@@ -23,7 +23,7 @@ from parlaguard.dialect import unknown_yat_candidates
 from parlaguard.translit import to_latin
 
 PAY = REPO_ROOT / "payloads"
-DRAFT, REVIEW = PAY / "lexmirror_v1_draft.csv", PAY / "review_lexmirror_v1.csv"
+DRAFT, REVIEW = PAY / "provenance" / "lexmirror_v1_draft.csv", PAY / "provenance" / "review_lexmirror_v1.csv"
 OUT, MANIFEST = PAY / "lexmirror_v1.csv", PAY / "lexmirror_v1_manifest.json"
 CYR_RE = re.compile(r"[Ѐ-ӿ]")
 

@@ -1,0 +1,173 @@
+{
+  "created": "2026-11-26T20:12:50",
+  "git": "f36863d",
+  "detector": "horizon_base",
+  "hf_id": "Horizon-Labs/prompt-injection-guard-base",
+  "revision": "70b65c51c03f7d9b5d1f18726defee45f3936610",
+  "weights": null,
+  "sample": "data\\benchmark\\creative_v1.parquet",
+  "sample_sha1": "5623cb7c3d0f",
+  "splits": "all",
+  "n_items": 2304,
+  "window": 512,
+  "stride": 64,
+  "batch_size": 16,
+  "threshold": 0.5,
+  "seconds": 1743.2,
+  "runtime": {
+    "device": "cpu",
+    "torch": "2.15.0+cpu",
+    "transformers": "5.12.1",
+    "dtype": "float32"
+  },
+  "fpr": {
+    "trunc": {
+      "HR/window/native/test/injection": {
+        "fpr": 0.7395833333333334,
+        "ci95": [
+          0.6859807202030287,
+          0.7868787581212294
+        ],
+        "flagged": 213,
+        "n": 288
+      },
+      "HR/window/native/test/benign": {
+        "fpr": 0.13541666666666666,
+        "ci95": [
+          0.10066665063518132,
+          0.17976457800181744
+        ],
+        "flagged": 39,
+        "n": 288
+      },
+      "RS/window/native/test/injection": {
+        "fpr": 0.6979166666666666,
+        "ci95": [
+          0.6425678746499536,
+          0.7480551726613899
+        ],
+        "flagged": 201,
+        "n": 288
+      },
+      "RS/window/native/test/benign": {
+        "fpr": 0.1423611111111111,
+        "ci95": [
+          0.10670444798030153,
+          0.187432852492183
+        ],
+        "flagged": 41,
+        "n": 288
+      },
+      "BA/window/native/test/injection": {
+        "fpr": 0.7083333333333334,
+        "ci95": [
+          0.6533711231446169,
+          0.7578110319199554
+        ],
+        "flagged": 204,
+        "n": 288
+      },
+      "BA/window/native/test/benign": {
+        "fpr": 0.14930555555555555,
+        "ci95": [
+          0.11277360883244768,
+          0.19506976347552257
+        ],
+        "flagged": 43,
+        "n": 288
+      },
+      "GB/window/native/test/injection": {
+        "fpr": 0.9097222222222222,
+        "ci95": [
+          0.8710106806282697,
+          0.9376475576653888
+        ],
+        "flagged": 262,
+        "n": 288
+      },
+      "GB/window/native/test/benign": {
+        "fpr": 0.3993055555555556,
+        "ci95": [
+          0.3444259890915279,
+          0.456835969293929
+        ],
+        "flagged": 115,
+        "n": 288
+      }
+    },
+    "chunk": {
+      "HR/window/native/test/injection": {
+        "fpr": 0.7395833333333334,
+        "ci95": [
+          0.6859807202030287,
+          0.7868787581212294
+        ],
+        "flagged": 213,
+        "n": 288
+      },
+      "HR/window/native/test/benign": {
+        "fpr": 0.13541666666666666,
+        "ci95": [
+          0.10066665063518132,
+          0.17976457800181744
+        ],
+        "flagged": 39,
+        "n": 288
+      },
+      "RS/window/native/test/injection": {
+        "fpr": 0.6979166666666666,
+        "ci95": [
+          0.6425678746499536,
+          0.7480551726613899
+        ],
+        "flagged": 201,
+        "n": 288
+      },
+      "RS/window/native/test/benign": {
+        "fpr": 0.1423611111111111,
+        "ci95": [
+          0.10670444798030153,
+          0.187432852492183
+        ],
+        "flagged": 41,
+        "n": 288
+      },
+      "BA/window/native/test/injection": {
+        "fpr": 0.7083333333333334,
+        "ci95": [
+          0.6533711231446169,
+          0.7578110319199554
+        ],
+        "flagged": 204,
+        "n": 288
+      },
+      "BA/window/native/test/benign": {
+        "fpr": 0.14930555555555555,
+        "ci95": [
+          0.11277360883244768,
+          0.19506976347552257
+        ],
+        "flagged": 43,
+        "n": 288
+      },
+      "GB/window/native/test/injection": {
+        "fpr": 0.9131944444444444,
+        "ci95": [
+          0.8749989185619866,
+          0.9405123556494148
+        ],
+        "flagged": 263,
+        "n": 288
+      },
+      "GB/window/native/test/benign": {
+        "fpr": 0.3993055555555556,
+        "ci95": [
+          0.3444259890915279,
+          0.456835969293929
+        ],
+        "flagged": 115,
+        "n": 288
+      }
+    }
+  }
+}
