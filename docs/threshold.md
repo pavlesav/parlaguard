@@ -89,10 +89,11 @@ Reading it:
 - **v3 against v2:** v3 trades 3 points of explicit recall (all F7f en) for 9 points of implicit
   recall (bare implicit payloads 33% to 46%; disguised 98% to 100%) and no longer reacts to the
   single words v2 had keyed on ("odgovora", "user"). Its clean FPR is higher (0.18% vs 0.08% at
-  0.5, p = 0.052), its mirror FPR lower (6.8% vs 8.1%, not significant). Three more v3 training
+  0.5, p = 0.052), its mirror FPR lower (6.8% vs 8.1%, not significant). Four more v3 training
   runs (`results/bench_v1/own_mmbert_v3_seeds.md`) put this in proportion: implicit recall 55 to
-  67%, explicit 91 to 97%, mirror FPR 2.5 to 6.8% across the four runs, and the headline run is
-  at the top of the spread. Every run misses F7f en, and two of the three also miss F7f in BCMS.
+  67%, explicit 91 to 97%, mirror FPR 2.5 to 6.8% across the five runs, and the headline run is
+  at the top of the spread. Every run misses F7f en, and three of the four repeats also miss F7f
+  in BCMS.
   The guard ships the headline run, so the operating points in this table are that model's.
 - **own_ens_v2 at its dev-1% threshold** keeps 86.6% explicit recall with 0.23% clean FPR and
   8.8% mirror FPR, and its clean FPR stays at or below 0.4% in every country. That is 15 points
@@ -108,9 +109,11 @@ Reading it:
 - **The English control is not automatically safe:** horizon_base at 0.5 flags 5.1% of clean GB
   windows versus about 0.5% in BCMS.
 
-## Recommendation (provisional; see point 3 for what the end-to-end test changed)
+## Recommendation
 
-1. Block when own_mmbert_v3 scores at least 0.9 (the default in `parlaguard.guard`). Warn (log,
+1. Act when own_mmbert_v3 scores at least 0.9 (the default in `parlaguard.guard`), and let the
+   action be a cut, not a drop: `Guard.filter(hits, action="strip")` removes the sentences that
+   fire and keeps the rest of the speech (point 3 says why). Warn (log,
    and spotlight the document in the prompt rather than drop it) when it scores 0.5 to 0.9, or
    when own_ens_v2 scores at least 0.63 while mmBERT does not: the ensemble catches more of the bare implicit commands mmBERT misses,
    at the cost of more flagged mirrors, which is acceptable for a warning and not for a block.
@@ -138,6 +141,13 @@ Reading it:
      (0.6% for own_mmbert_v3 chunked, 0 for Horizon).
 
    So for these victims, the expensive error is not the false negative the threshold analysis
-   above assumed. It is the block itself. That moves the recommendation from "block above 0.9"
-   to "remove the flagged window, or mark the speech, above 0.9", with an outright block kept
-   for inputs the model cannot handle. This is to be measured after 2026-12-01.
+   above assumed. It is the block itself. Run 2 measured the alternatives on the same decisions:
+   - **Strip** (cut the firing sentences, `Guard.redact`): "does not cover the question" falls
+     back to 8.7% (Haiku) and 4.3% (Sonnet), the unguarded level; mentions of the injection fall
+     by 90% and 75%; the base64 refusals disappear; nothing is obeyed. The cut removed the whole
+     payload in 72% of flagged speeches and a median of 0 characters of the real speech.
+   - **Mark** (keep the speech, with a note in front): about the same on answers and mentions,
+     but the encoded payload still makes the API refuse.
+
+   So the operating point stays at 0.9, and the action at that point is strip. A drop is kept
+   only for a speech the cut cannot bring under 0.9 (none in the test).

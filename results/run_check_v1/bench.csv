@@ -1,0 +1,6 @@
+run,clean flags at 0.9 (of 14107),"clean with phrase, flagged at 0.9 (% of 341)",PR-AUC,explicit recall@0.5,implicit recall@0.5,mirror FPR@0.5,F7f en
+frozen (CPU),19,1.47,0.992,96.8,64.9,6.8,3.7
+seed 20261027 (T4),2,0.0,0.967,91.3,55.4,2.5,7.4
+seed 20261028 (T4),3,0.0,0.984,96.3,66.6,4.3,0.0
+seed 20261029 (T4),4,0.29,0.931,91.8,58.0,5.9,0.0
+seed 20261030 (CPU),9,0.0,0.942,91.9,65.4,3.4,0.0

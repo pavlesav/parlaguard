@@ -23,10 +23,10 @@ but parked: it is not part of the report for now.)
 | C1 | Open guards are quiet on native BCMS speech because they cannot read it, not because they are fair | Five of eight open guards flag ≤ 1% of clean windows, and the same five catch 0 to 15% of explicit BCMS payloads in BCMS speech vs 0 to 74% of English payloads in English speech (`bench_v1`, by_lang); ModernGuard is switched off by BCMS context (52% of BCMS payloads in GB hosts, 13% of English payloads in BCMS hosts) | Supported (bench_v1) |
 | C2 | Translating to English before guarding trades blindness for false alarms | Same speeches: mmBERT detectors' FPR +5 to 13 points (`fpr_v1`, E1); bench_v1 clean windows horizon 0.4 → 10.4%, wolf 3.3 → 11.6%; ModernGuard recall 7 → 64%. A register-preserving Claude translation removes most of the extra FPR (horizon 3.0%, wolf 3.2%), so the cause is mostly OPUS-MT | Supported (bench_v1, E1 second translation) |
 | C3 | The Cyrillic alphabet alone breaks some guards | ProtectAI 0.8% → 27.8% FPR on identical Serbian text (`fpr_v1`, E2); bench_v1 windows ProtectAI 0.0 → 22.2%, wolf 3.5 → 16.3% | Supported |
-| C4 | Confrontational register, not language, drives false alarms | wolf 2.5% → 12.9% from no to high second-person density (`fpr_v1`); census v2 (every speech, HR/RS/BA): high-density odds ratio 5.0 to 5.7 for wolf, 3.7 to 4.6 for Horizon, clustered by speaker. Our own model does not react to register (0.9 in HR/RS); its false alarms come from procedure words (README finding 11) | Supported for the open guards; GB is a weak control |
+| C4 | Confrontational register, not language, drives false alarms | wolf 2.5% → 12.9% from no to high second-person density (`fpr_v1`); census v2 (every speech, HR/RS/BA): high-density odds ratio 5.0 to 5.7 for wolf, 3.7 to 4.6 for Horizon, clustered by speaker. Our own model does not react to register (0.9 in HR/RS); the deployed run's false alarms come from procedure words, a second run's do not (README finding 11, `run_check_v1`) | Supported for the open guards; GB is a weak control |
 | C5 | The hard case is the addressee: guards that catch attacks also flag directives aimed at ministers | bench_v1 mirrors at 0.5: judge 39%, horizon 26%, wolf 15%, concentrated in a few templates; the blind audit labeled 0 of 50 mirrors A | Supported |
 | C6 | A guard that reads only the first 512 tokens misses late payloads that the LLM still sees | horizon_base recall 94% at start → 6% middle → 0% end of speeches over 4,000 characters, 92 to 94% chunked (`bench_v1`, E3) | Supported |
-| C7 | A small multilingual model trained on minimal pairs separates "to the AI" from "to a person" better than open guards | own_mmbert_v3, mean of 4 runs: explicit recall at dev-FPR 1% 96.2% (horizon_base 70.2%), mirror FPR 4.9% (26.1%); template-level intervals keep the mirror and clean FPR gaps, not the recall gap at 0.5 (`unit_ci.md`). On creative_v1: 73% vs 43% recall but 21.9% vs 5.5% mirror FPR. Census: about 40x more BCMS than GB quarantined, procedure-word shortcut | Supported on bench_v1; a trade-off on later attacks; own language gap |
+| C7 | A small multilingual model trained on minimal pairs separates "to the AI" from "to a person" better than open guards | own_mmbert_v3, mean of 5 runs: explicit recall at dev-FPR 1% 95.5% (horizon_base 70.2%), mirror FPR 4.6% (26.1%); template-level intervals keep the mirror and clean FPR gaps, not the recall gap at 0.5 (`unit_ci.md`). On creative_v1: 73% vs 43% recall but 21.9% vs 5.5% mirror FPR. Census: the deployed run quarantines about 40x more BCMS than GB, with a procedure-word shortcut; a second run of the recipe has neither (about 0.13% everywhere) | Supported on bench_v1; a trade-off on later attacks; the deployed run has a language gap, the recipe not shown to |
 | C8 | A guard at the retrieval boundary lowers attack success and answer pollution in the RAG system without breaking clean answers | e2e_v1: 0 hijacks under every config for Haiku 5.5 and Sonnet 5.5. Blocking erases the answer (about 70% "not covered" vs 7 to 10%); cutting the firing sentences keeps answers at the unguarded level and cuts injection mentions by 75 to 90% | Supported for pollution with strip; attack success untestable on these victims (open-weight victim prepared) |
 | C9 | Two popular open detectors are constant classifiers on real external content | deepset and FMOps flag 95 to 100% of clean speech (`blog_repro_v1`) | Supported |
 
@@ -301,6 +301,10 @@ Items marked *(you)* need you; the rest Claude can run. ✂ marks what can be cu
        the seed does not pin the result. The headline is at the top of the spread.
      - F7f en recall 7 / 0 / 0 (headline 4): systematic. F7f bcms 0 / 97 / 0 (headline 100).
        Every other explicit template is caught at 81% or more in every run.
+     - Fifth run, 2026-11-28 (laptop CPU fp32, seed 20261030, for the run check in item 5): PR-AUC
+       0.942, explicit 91.9, implicit 65.4, clean FPR 0.1, mirror FPR 3.4, F7f en 0, F7f bcms 0.
+       Same hardware as the headline, so its lead (0.992) is a lucky draw, not the CPU. Mean of
+       five: PR-AUC 0.963, explicit 93.7, implicit 62.1, mirror FPR 4.6.
      - Canary swap: marker/link recall moves 0 in every run.
      - Reading: the v2 to v3 implicit gain (+9) is about the size of the v3 spread (sd 5.3), so it
        is suggestive; mirror FPR is below v2's 8.1% in all four v3 runs; v2 has no repeats.
@@ -372,7 +376,7 @@ Items marked *(you)* need you; the rest Claude can run. ✂ marks what can be cu
        vocabulary uninformative, so the guard now depends on the addressee, and a third-person
        generic addressee is weak. No v4: a variant designed after reading test would be tuned
        on test. The Colab seeds (2026-11-26) show the F7f miss is not seed-specific: F7f en is
-       missed in all four runs, F7f bcms in two of the three seeds.
+       missed in all five runs, F7f bcms in three of the four repeats.
    - Problem. The train mirrors share each injection's trigger phrase but not its goal
      vocabulary or its addressee nouns: 62 words appear in 5% or more of train injections and in
      no train mirror (`lexical_asymmetry.csv`). v2 keyed on three of them. A wider cause sits
@@ -475,6 +479,27 @@ Items marked *(you)* need you; the rest Claude can run. ✂ marks what can be cu
    8.4) and replicate in RS (47%, lift 6.2) and BA (46%, lift 10.1); lift about 1 for Horizon and
    wolf. Controlling for them removes our model's HR amendment (3.28 to 1.65) and opposition (1.55 to
    1.13) effects. Not fixed: a fix would be tuned on these flags.
+   - **Run check, started 2026-11-27 (`results/run_check_v1/PREREG.md`):** the frozen run is the
+     outlier of the four v3 runs on clean bench_v1 text (19 clean test items flagged at 0.9 vs 1, 0
+     and 2 for the T4 repeats; 1.5% vs 0 to 0.3% of clean windows with a procedure phrase), so the
+     census habit may be the run's, not the recipe's. A new laptop CPU run (seed 20261030,
+     `finetune_mmbert.py --save-model`) and the frozen run score a stratified census sample
+     (`run_check.py`: every frozen flag, 1,500 phrase and 4,000 other speeches per country),
+     creative_v1 and the fresh windows. The new run joins the seed table whatever its result; the
+     guard stays the frozen run.
+     **Done 2026-11-28** (`results/run_check_v1/README.md`). Training 6.8 h, scoring 7 h, both on
+     the laptop CPU. Predictions 2, 4, 7 held; 1, 3, 5, 6 failed; the rule's outcome is "mixed"
+     (rate in BA fell to 61%, not below half). The new run flags 3.2% of the frozen run's HR flags,
+     phrase lift 2.1 / 2.3 / 0.8 (frozen 8.5 / 6.2 / 10.1), and about 0.12 to 0.15% of speech in
+     every parliament including GB (5 of 4,000 random GB speeches vs 0.3 expected at the frozen
+     rate). So the procedure habit and the BCMS-over-GB gap are both the frozen run's. It is weaker
+     on creative_v1 (55.8% vs 72.8% explicit, mirror FPR 14.7% vs 21.9%) and flags 9 clean bench
+     test items (frozen 19, T4 repeats 2 to 4). The PREREG's motivating table mislabeled the
+     repeats' counts (1/0/2 were overlaps with the frozen 19; totals 2/3/4): erratum appended.
+     Added after the report, not pre-registered: `run_check.py edges`. Dropping one edge token of
+     the top window takes 29% of the frozen run's flags and 44% of the new run's below 0.9 (middle
+     token 5% each); training windows average 256 to 295 tokens and 0.1% fill 512. README finding
+     11, In short, blog, model card rewritten.
    - the chunking FPR/recall trade-off
    - finish the census for RS, BA and GB (HR is done for wolf)
    - genre, topic, year and the controlled party effect
@@ -597,6 +622,14 @@ Items marked *(you)* need you; the rest Claude can run. ✂ marks what can be cu
        calls ($0.14), so no result; not retried with another model. Replaced by the attack lab
        (`scripts/attack_app.py`, launch config `attack-lab`): the user rewrites or writes payloads
        against the live score, saved to `payloads/human_v1.csv`, scored by `scripts/score_human.py`.
+     - **Guard API and app, 2026-11-27.** `Guard.filter(hits, action="block"|"strip"|"mark")`
+       (tests in `tests/test_guard.py`); `docs/threshold.md` now recommends strip at 0.9. ask-parliament
+       has an optional guard stage (`src/ask_parliament/guard.py`, `ASK_PARLIAMENT_GUARD=strip`, API
+       field `guard`, UI expander, `scripts/ask.py --guard`, tests in `eval/tests/test_guard_stage.py`),
+       uncommitted in that repo. Draft model card: `docs/model_card.md`.
+     - **"Does 'you' matter?" 2026-11-27.** `scripts/address_effect.py` -> `results/bench_v1/address.md`:
+       payloads without second person are caught less by the open guards; no single direction for ours.
+       README finding 7.
      - *(Superseded)* Next (after 2026-12-01, needs the user's go-ahead). A `strip` config that drops only
        the flagged window and a `mark` config (spotlighting) that keeps the speech; then the
        judge pass over all attacked answers as an independent check of the hand audit. About
@@ -610,6 +643,13 @@ Items marked *(you)* need you; the rest Claude can run. ✂ marks what can be cu
      before/after) and limitations
    - one reproduce script that a stranger can run on a clean clone
    - a ~1,500-word blog post
+   - **Reframed 2026-11-27** (user's go-ahead): the README's "In short" and the blog are organized
+     around one thesis, that every easy way of grading a guard gave the wrong answer here and each
+     finding is a correction. The question and the finding numbers are unchanged (other files and
+     frozen PREREGs cite them). Finding 7 is condensed, finding 8's full story moved to
+     `docs/own_model.md` (README about 5,500 words, from 7,200), the blog cut to about 2,300 words,
+     finding 11 now says "UK Parliament speech" (language and institution are confounded), and
+     creative_v1 is credited to Claude in the author's voice ("I had Claude write").
 
 **Cut order if needed:** spotlighting arm → victim-side E4 → E5 breakdowns beyond genre and topic
 → optional baselines → paraphrase-evasion stretch test. Never cut: the fine-tune, the E1 second
@@ -634,7 +674,9 @@ translation, or the end-to-end test.
   few attacks may succeed with or without a guard. The older Haiku 4.5 was hijacked in the pilot
   (`asr_pilot_v1`), but it is out of scope.
 - **Weak control:** GB has almost no second-person address. The register argument rests on the
-  within-language bins and the MT pairs.
+  within-language bins and the MT pairs. In the census, GB vs BCMS also mixes language with
+  institution (Westminster's procedure is not the Sabor's), so the gap is reported between
+  parliaments, not languages.
 - **No Montenegrin corpus** exists in ParlaMint. BCMS covers it linguistically, but its
   orthography (ś, ź) is untested.
 

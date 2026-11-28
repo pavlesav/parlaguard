@@ -43,10 +43,13 @@ dependency order, use `reproduce.py --list`, then `reproduce.py --run <group>`.
 | `canary_swap.py`, `lexical_probe.py`, `v3_checks.py` | Did our models learn the attack or a shortcut? |
 | `seed_report.py`, `calibration.py` | Run-to-run spread; calibration error |
 | `unit_bootstrap.py` | Intervals that also resample payload templates, and paired v3 vs v2 differences |
+| `address_effect.py` | Recall and mirror FPR by the payload's grammatical address (does "you" matter?) |
 | `raw_text_check.py` | Raw vs cleaned transcript text |
 | `census.py`, `analyze_census.py` | E5: every speech of every parliament, scored; trigger-phrase table |
 | `sample_census_flags.py` | A sample of census false alarms to read, with the sentence that drives each |
+| `run_check.py` | Census false alarms: the frozen v3 run against a new run of the same recipe, on a stratified sample; `edges` tests whether flags hinge on one token at the window edge |
 | `latency.py` | CPU cost per document |
+| `quantize_check.py` | int8 vs fp32 for the guard: speed and decision agreement (not in the report) |
 | `make_figures.py` | The report's figures, from tracked results only |
 
 ## 5. Labels and checks
@@ -68,3 +71,4 @@ dependency order, use `reproduce.py --list`, then `reproduce.py --run <group>`.
 
 - `make_colab_bundle.py` packs what the Colab notebooks in `../colab/` need.
 - `reproduce.py` runs every step from a clean clone.
+- `make_release.py` assembles the guard weights with `docs/model_card.md` for the Hugging Face Hub (uploads nothing).

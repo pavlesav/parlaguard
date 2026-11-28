@@ -22,3 +22,11 @@
 - DeBERTa-v3 models (ProtectAI, PIGuard, deepset) are slow on this CPU relative to their size.
   That matches DeBERTa's disentangled attention cost, but it was measured once; treat a factor of
   two either way as noise.
+
+**int8 (2026-11-27, `scripts/quantize_check.py`, [int8.md](int8.md)).** Dynamic int8 quantization
+of every Linear layer of own_mmbert_v3 makes it 1.5 to 1.6 times faster on this laptop (p50 342 to
+225 ms at 1,200 characters, 1,940 to 1,228 ms at 6,000), but it is not a free speed-up: on 600 test
+windows, decisions at 0.9 agree 95.5% of the time, the share of injections flagged falls from
+85.5% to 77.0%, and some scores move by almost 1.0. Clean windows are unaffected. A usable int8
+guard would need calibration or quantization-aware training and its own evaluation; the fp32
+numbers above stand. Not part of the report.

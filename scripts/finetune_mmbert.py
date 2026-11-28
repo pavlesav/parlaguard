@@ -24,8 +24,10 @@ Seed runs (--seed N) repeat the main split with another seed (batch order and dr
 at zero either way) to show how much the headline moves from run to run. They write only
 data/own_seeds/bench_v1/own_mmbert{suffix}__seed{N}.parquet (dev+test scores) and .json, plus the
 canary-swap texts' scores (__swap.parquet) when data/canary_swap/bench_v1_swap_texts.parquet exists.
-No model is saved, so a seed run never replaces the headline model.
+No model is saved unless --save-model is given, and then only to data/models/own_mmbert{suffix}__seed{N}/,
+so a seed run never replaces the headline model.
   python -u scripts/finetune_mmbert.py --sample data/benchmark/bench_v1_v2train.parquet --suffix _v2 --seed 20261028
+  python -u scripts/finetune_mmbert.py --sample data/benchmark/bench_v1_v3train.parquet --suffix _v3 --seed 20261030 --save-model
 """
 from __future__ import annotations
 
@@ -139,6 +141,8 @@ def main() -> None:
     p.add_argument("--sample", default=str(SAMPLE), help="benchmark parquet whose train rows to fit on")
     p.add_argument("--suffix", default="", help="appended to the output model name (v2: _v2)")
     p.add_argument("--seed", type=int, default=None, help="seed run of the main split (writes data/own_seeds/ only)")
+    p.add_argument("--save-model", action="store_true",
+                   help="seed runs: also save the model to data/models/own_mmbert{suffix}__seed{N}/")
     a = p.parse_args()
     sample = Path(a.sample)
     sfx = a.suffix
@@ -237,6 +241,11 @@ def main() -> None:
                 ss.insert(0, "item_id", sw.item_id.to_numpy())
                 ss.to_parquet(out.with_name(out.stem + "__swap.parquet"), index=False)
                 info["swap_texts_sha1"] = file_sha1(SWAP_TEXTS)
+            if seed_run and a.save_model:
+                mdir = data_dir / "models" / f"own_mmbert{sfx}__seed{a.seed}"
+                model.half().save_pretrained(mdir)
+                run.tok.save_pretrained(mdir)
+                (mdir / "provenance.json").write_text(json.dumps(info, indent=2) + "\n")
             (out.with_suffix(".json")).write_text(json.dumps(info, indent=2) + "\n")
         print(f"  {regime}: {time.time() - t1:.0f}s -> {out}", flush=True)
         del model

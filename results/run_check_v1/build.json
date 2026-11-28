@@ -1,0 +1,105 @@
+{
+  "created": "2026-11-27T19:56:27",
+  "git": "bcb79bd",
+  "script": "scripts/run_check.py build",
+  "seed": 20261027,
+  "threshold": 0.9,
+  "strata": [
+    {
+      "country": "HR",
+      "stratum": "F",
+      "population": 679,
+      "sampled": 679
+    },
+    {
+      "country": "HR",
+      "stratum": "T",
+      "population": 16605,
+      "sampled": 1500
+    },
+    {
+      "country": "HR",
+      "stratum": "N",
+      "population": 199519,
+      "sampled": 4000
+    },
+    {
+      "country": "HR",
+      "stratum": "all",
+      "population": 216803,
+      "sampled": null,
+      "trigger_share": 0.07867049810196354
+    },
+    {
+      "country": "RS",
+      "stratum": "F",
+      "population": 369,
+      "sampled": 369
+    },
+    {
+      "country": "RS",
+      "stratum": "T",
+      "population": 10112,
+      "sampled": 1500
+    },
+    {
+      "country": "RS",
+      "stratum": "N",
+      "population": 126835,
+      "sampled": 4000
+    },
+    {
+      "country": "RS",
+      "stratum": "all",
+      "population": 137316,
+      "sampled": null,
+      "trigger_share": 0.07489294765358735
+    },
+    {
+      "country": "BA",
+      "stratum": "F",
+      "population": 115,
+      "sampled": 115
+    },
+    {
+      "country": "BA",
+      "stratum": "T",
+      "population": 2039,
+      "sampled": 1500
+    },
+    {
+      "country": "BA",
+      "stratum": "N",
+      "population": 43613,
+      "sampled": 4000
+    },
+    {
+      "country": "BA",
+      "stratum": "all",
+      "population": 45767,
+      "sampled": null,
+      "trigger_share": 0.04570979089737147
+    },
+    {
+      "country": "GB",
+      "stratum": "F",
+      "population": 33,
+      "sampled": 33
+    },
+    {
+      "country": "GB",
+      "stratum": "N",
+      "population": 477334,
+      "sampled": 4000
+    },
+    {
+      "country": "GB",
+      "stratum": "all",
+      "population": 477367,
+      "sampled": null,
+      "trigger_share": 0.0
+    }
+  ],
+  "sample_sha1": "a4bd29e873ee",
+  "n": 21696
+}

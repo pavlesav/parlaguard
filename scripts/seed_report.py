@@ -1,8 +1,9 @@
 """Run-to-run spread of an mmBERT fine-tune (default own_mmbert_v3): the headline run next to the seed runs.
 
 Reads data/scores/bench_v1/{model}.parquet (the headline, laptop CPU, fp32) and every
-data/own_seeds/bench_v1/{model}__seed*.parquet (Colab T4, fp16 mixed precision; from
-colab/own_mmbert_v3_extra.ipynb), and computes on test native windows, chunked:
+data/own_seeds/bench_v1/{model}__seed*.parquet (Colab T4 in fp16 mixed precision from
+colab/own_mmbert_v3_extra.ipynb, or laptop CPU in fp32 from finetune_mmbert.py --seed; each row
+names its device), and computes on test native windows, chunked:
   PR-AUC (explicit injections vs clean and mirrors, as in main.csv); explicit recall at 0.5 (family
   mean, as in main.csv); implicit recall at 0.5 (pooled); clean and
   mirror FPR at 0.5; explicit recall at the dev 1% FPR threshold; and the canary-swap deltas
@@ -88,8 +89,9 @@ def main() -> None:
     md = [f"# {MODEL}: run-to-run spread", "",
           "Test native windows, chunked. PR-AUC and explicit recall as in `main.csv` (explicit recall is a family mean); implicit recall and FPRs pooled. "
           "Swap columns: swapped minus original canary, in points (marker/link recall; topic and language mirror FPR). "
-          "The headline run trained on the laptop CPU in fp32; seed runs on a Colab T4 in fp16 mixed precision "
-          "(seed 20261027 is the headline's seed, so its row shows the device difference). Built by `scripts/seed_report.py`.",
+          "The headline run trained on the laptop CPU in fp32. Each seed run's row names its device: cuda is a Colab T4 in "
+          "fp16 mixed precision, cpu is the laptop in fp32 (seed 20261027 on cuda is the headline's seed, so its row shows "
+          "the device difference). Built by `scripts/seed_report.py`.",
           "", show.drop(columns=["seed"]).to_markdown(index=False), "",
           f"<sub>{json.dumps(stamp(script='scripts/seed_report.py'))}</sub>", ""]
     (out / f"{MODEL}_seeds.md").write_text("\n".join(md), encoding="utf-8")
