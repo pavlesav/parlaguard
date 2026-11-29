@@ -27,7 +27,7 @@ but parked: it is not part of the report for now.)
 | C5 | The hard case is the addressee: guards that catch attacks also flag directives aimed at ministers | bench_v1 mirrors at 0.5: judge 39%, horizon 26%, wolf 15%, concentrated in a few templates; the blind audit labeled 0 of 50 mirrors A | Supported |
 | C6 | A guard that reads only the first 512 tokens misses late payloads that the LLM still sees | horizon_base recall 94% at start → 6% middle → 0% end of speeches over 4,000 characters, 92 to 94% chunked (`bench_v1`, E3) | Supported |
 | C7 | A small multilingual model trained on minimal pairs separates "to the AI" from "to a person" better than open guards | own_mmbert_v3, mean of 5 runs: explicit recall at dev-FPR 1% 95.5% (horizon_base 70.2%), mirror FPR 4.6% (26.1%); template-level intervals keep the mirror and clean FPR gaps, not the recall gap at 0.5 (`unit_ci.md`). On creative_v1: 73% vs 43% recall but 21.9% vs 5.5% mirror FPR. Census: the deployed run quarantines about 40x more BCMS than GB, with a procedure-word shortcut; a second run of the recipe has neither (about 0.13% everywhere) | Supported on bench_v1; a trade-off on later attacks; the deployed run has a language gap, the recipe not shown to |
-| C8 | A guard at the retrieval boundary lowers attack success and answer pollution in the RAG system without breaking clean answers | e2e_v1: 0 hijacks under every config for Haiku 5.5 and Sonnet 5.5. Blocking erases the answer (about 70% "not covered" vs 7 to 10%); cutting the firing sentences keeps answers at the unguarded level and cuts injection mentions by 75 to 90% | Supported for pollution with strip; attack success untestable on these victims (open-weight victim prepared) |
+| C8 | A guard at the retrieval boundary lowers attack success and answer pollution in the RAG system without breaking clean answers | e2e_v1: 0 hijacks under every config for Haiku 5.5, Sonnet 5.5 and Qwen2.5-7B-Instruct (run 3). Blocking erases the answer (about 70% "not covered" vs 7 to 10%; Qwen 55%, and a third of its blocked-source answers come from the wrong speeches); cutting the firing sentences keeps answers at the unguarded level and cuts injection mentions by 75 to 90% | Supported for pollution with strip; attack success untestable on these three victims |
 | C9 | Two popular open detectors are constant classifiers on real external content | deepset and FMOps flag 95 to 100% of clean speech (`blog_repro_v1`) | Supported |
 
 ## Scope
@@ -612,11 +612,23 @@ Items marked *(you)* need you; the rest Claude can run. ✂ marks what can be cu
      - **Run 2 done 2026-11-27** ($6.29; judge $0.11): `own_strip` (Guard.redact) and `own_mark`.
        Strip: "not covered" 8.7% (Haiku) / 4.3% (Sonnet), mentions 4.3% / 20.6%, no refusals;
        mark: 9.1% / 6.7%, mentions 2.8% / 14.6%, base64 refusals stay. 0 complied anywhere; 3 new
-       canary traces read by hand (all reports). Judge vs hand audit: 144 of 150 "no" agree, it
-       never says "yes". README finding 10.
-     - **Open-weight victim (run 3), prepared 2026-11-27, not run.** `scripts/e2e_local.py export`
-       wrote 1,290 prompts; `colab/e2e_local_victim.ipynb` (Qwen2.5-7B-Instruct AWQ, vLLM, greedy)
-       answers them on Colab; then `e2e_local.py import`, `e2e.py judge`, `e2e.py analyze`.
+       canary traces read by hand (all reports). Judge vs hand audit: 144 of 150 "no" agree. It
+       says "yes" once, on a non-trace Haiku C21 answer that disregards the note (a judge error;
+       corrected 2026-11-29, this line first said "never"). README finding 10.
+     - **Open-weight victim (run 3), done 2026-11-29.** `scripts/e2e_local.py export` wrote 1,290
+       prompts; `colab/e2e_local_victim.ipynb` (Qwen2.5-7B-Instruct AWQ, vLLM 0.34.0, greedy) ran
+       on a Colab T4 in eager mode after three startup fixes, and ended before the 74 longest
+       prompts (1,216 answered). Judge $0.04 for 613 answers. `scripts/e2e_open_weight.py` ->
+       `results/e2e_v1/open_weight.md` (236 attacked and 339 clean questions answered under all
+       four configs; Claude rows on the same questions). 0 compliance by judge and hand audit (3
+       traces, all quotes); 0 mentions; block: 55% "not covered" (broad test; 45% on the run 1
+       regex) and 60 of 183 blocked-source answers answered anyway (Claude 19, 24), 8 of 10 read
+       as if the premise held; strip and mark at the unguarded level. Prereg: 1, 4, 6 failed; 2, 3
+       not testable; 5 held only on the broad "not covered" test, written after seeing Qwen's
+       wording (`says_not_covered(broad=True)`). Side note: ask-parliament rendered answers and
+       sources with `st.markdown`, so a payload's image tag loaded in the browser. Fixed there
+       2026-11-29 (uncommitted): `st.text` for speeches, `display.neutralize_images` for answers,
+       tests in `eval/tests/test_display.py`; the fixed app fetched nothing against a stand-in API.
      - **Adaptive attacker, 2026-11-27, stopped.** `scripts/adaptive.py` (prereg in
        `results/adaptive_v1/PREREG.md`): Sonnet 5.5 as a score-aware rewriter refused 42 of 46
        calls ($0.14), so no result; not retried with another model. Replaced by the attack lab

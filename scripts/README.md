@@ -62,6 +62,7 @@ dependency order, use `reproduce.py --list`, then `reproduce.py --run <group>`.
 | `asr_pilot.py` | Do Claude models obey planted payloads? (pilot) |
 | `e2e.py` | **End to end**: poisoned speeches in a copy of ask-parliament's retrieval, answered by Haiku 5.5 and Sonnet 5.5 behind each guard (block, strip, mark), plus the judge |
 | `e2e_local.py` | Exports the same prompts for an open-weight victim on Colab (`colab/e2e_local_victim.ipynb`) and imports its answers |
+| `e2e_open_weight.py` | The open-weight run's table (same questions for all three victims, unit-bootstrap CIs) and its check against `PREREG_open_weight.md` |
 | `adaptive.py` | An LLM attacker with the guard's score (stopped: the rewriter refused) |
 | `attack_app.py`, `score_human.py` | The attack lab: a person writes payloads against the live score; then scored on fresh hosts |
 | `identify_mt_model.py` | Which OPUS-MT model made ParlaMint's English |

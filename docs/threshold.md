@@ -151,3 +151,9 @@ Reading it:
 
    So the operating point stays at 0.9, and the action at that point is strip. A drop is kept
    only for a speech the cut cannot bring under 0.9 (none in the test).
+
+   Run 3 (Qwen2.5-7B-Instruct, `results/e2e_v1/open_weight.md`) points the same way. It obeyed
+   nothing either, so the false negative still costs no hijack. A block cost it more than it
+   cost Claude: with the source gone it answered from other speeches in 60 of 183 cases (Claude
+   19 and 24), mostly as if the question's premise held. Strip and mark left its answers at the
+   unguarded level.

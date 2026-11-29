@@ -206,6 +206,9 @@ STEPS = [
     Step("e2e_local_export", "extra", S("scripts/e2e_local.py", "export"), ["data/e2e/v1/local_prompts.jsonl"],
          note="prompts for the open-weight victim; answers come from colab/e2e_local_victim.ipynb, then "
               "`e2e_local.py import`", deps=["e2e_redact"]),
+    Step("e2e_open_weight", "extra", S("scripts/e2e_open_weight.py"), ["results/e2e_v1/open_weight.md"],
+         note="run 3 table and prereg check; import the Colab answers and rerun e2e_judge and "
+              "e2e_analyze first", deps=["e2e_analyze"]),
     Step("unit_ci", "extra", S("scripts/unit_bootstrap.py"), ["results/bench_v1/unit_ci.md"],
          note="intervals that also resample payload templates (about 30 minutes on CPU)", deps=["analyze_bench"]),
     Step("address_effect", "extra", S("scripts/address_effect.py"), ["results/bench_v1/address.md"],

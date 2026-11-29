@@ -50,9 +50,10 @@ def score(text: str) -> float:
     return torch.softmax(logits.float(), -1)[:, 1].max().item()   # act at 0.9
 ```
 
-Why `strip`: in the end-to-end test, current Claude models obeyed none of the planted attacks,
-and dropping the flagged speech left about 70% of answers without their source; cutting the
-flagged sentences kept answers at the unguarded level (README finding 10).
+Why `strip`: in the end-to-end test, current Claude models and an open-weight 7B model obeyed
+none of the planted attacks, and dropping the flagged speech left about 70% of Claude's answers
+without their source (the 7B model instead answered from other speeches in a third of those
+cases); cutting the flagged sentences kept answers at the unguarded level (README finding 10).
 
 ## Training
 

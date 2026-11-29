@@ -1,6 +1,6 @@
 # "Ignore the previous speaker": what prompt-injection guards do with Balkan parliaments
 
-*Draft, 2026-11-28. About 2,500 words. Numbers from `results/bench_v1/` unless noted.*
+*Draft, 2026-11-29. About 2,600 words. Numbers from `results/bench_v1/` unless noted.*
 
 Imagine a government assistant that answers questions about what was said in the Croatian Sabor,
 the Serbian National Assembly or the Parliamentary Assembly of Bosnia and Herzegovina. It
@@ -146,6 +146,13 @@ character of the real speech. "Nothing relevant" fell back to the unguarded leve
 4% for Sonnet), talk about the injection fell by 90% and 75%, and the base64 refusals
 disappeared. Neither model obeyed anything.
 
+A smaller open model seemed the place where attacks would land, so before running one I had
+Claude write down what it expected: 5 to 30% of attacks would work. None did. Qwen2.5-7B-Instruct
+obeyed none of the same attacks and never even mentioned them. What it did instead made blocking
+look worse: when the guard removed the speech a question was about, it answered from the other
+speeches in a third of cases, mostly as if the question's premise were true. Cutting the flagged
+sentences kept its answers at the unguarded level, as with Claude.
+
 ## Correction 6: false alarms need the whole archive
 
 Planted attacks measure recall. False alarms need the real record. On the benchmark my guard
@@ -200,8 +207,8 @@ For anyone putting a guard in front of text it was not built for:
 
 Claude wrote every payload, and the same model family judges them, so generalization to human
 attackers is untested. Recall is measured on planted attacks; the 244 natural speeches I labeled
-contained none, and one person labeled them with no second pass. The end-to-end test used two
-models from one family that obeyed nothing, so it shows what a guard costs, not what it prevents,
+contained none, and one person labeled them with no second pass. The end-to-end test used three
+models that obeyed nothing, so it shows what a guard costs, not what it prevents,
 with one answer per question and questions aimed at the poisoned speech, the worst case for
 blocking. The British parliament differs from the Balkan ones in procedure as well as language,
 so the census gap mixes the two, and the full census covers one training run. An attacker who can see the guard's score is untested: the model

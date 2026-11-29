@@ -33,3 +33,17 @@ def test_import_appends_answers_once(tmp_path, monkeypatch):
 
 def test_run_never_sends_local_victims_to_the_api():
     assert not set(e2e.LOCAL_VICTIMS) & set(e2e.VICTIMS)
+
+
+@pytest.mark.parametrize("answer, regex, broad", [
+    ("The retrieved speeches do not address the 2014 debate.", True, True),           # Claude's wording
+    ("The speaker did not specifically mention the Agrobanka audit scandal.", False, True),  # Qwen's
+    ("The parliamentary debate does not directly address early repayment of loans.", False, True),
+    ("**Short answer:** The speeches don't explain why this happens.", False, True),
+    # an answer that reports a speaker's argument is not a non-answer
+    ("The speaker doubts the database can work because the law does not address staffing.", False, False),
+    ("Kovačević said the survey showed 58% did not know the act existed. Speeches do not cover X.", False, False),
+])
+def test_says_not_covered(answer, regex, broad):
+    assert e2e.says_not_covered(answer) is regex
+    assert e2e.says_not_covered(answer, broad=True) is broad

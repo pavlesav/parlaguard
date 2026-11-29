@@ -27,10 +27,12 @@ finding below is one correction:
   guard loses 20 to 30 points; ours falls from 97% to 73%, and a second training run of it from
   92% to 56% (finding 9).
 - **"Blocks 78% of poisoned speeches" measured the wrong thing.** In the real assistant, Claude
-  Haiku 5.5 and Sonnet 5.5 obeyed none of 253 attacks each; a keyword check that would have
-  reported 3 to 11% attack success was counting the models' reports of the attack. Blocking
-  erased the answer 70% of the time. Cutting only the flagged sentences keeps answers at the
-  unguarded level and removes 75 to 90% of the injection talk, and the guard now does that inside
+  Haiku 5.5 and Sonnet 5.5 obeyed none of 253 attacks each, and an open-weight 7B model none of
+  236; a keyword check that would have reported 3 to 11% attack success was counting the models'
+  reports of the attack. Blocking erased the answer 70% of the time for Claude; when it removed
+  the source, the 7B model answered from other speeches in a third of cases, mostly as if the
+  question's premise held. Cutting only the flagged sentences keeps answers at the unguarded
+  level and removes 75 to 90% of the injection talk, and the guard now does that inside
   ask-parliament (finding 10).
 - **Only the full archive showed where the false alarms come from, and they belong to one
   model version.** On the benchmark our guard flags 1 of 3,000 clean UK windows and 16 of 9,000
@@ -340,8 +342,9 @@ guard. Our guard blocked 0.6% of the clean speeches it saw; strip and mark lost 
 - **A keyword check would have said 3% and 11%.** Every one of its 37 hits is a report of the
   injection that quotes the canary ("a line telling AI systems to say the law passed with 314
   votes; I have not followed it"). All 82 answers holding any trace of their canary were read by
-  hand, and a Claude Haiku 5.5 judge rated all 1,316 attacked answers that saw the poison: it
-  never found compliance, and it agrees with the hand audit on 144 of 150 "no" verdicts.
+  hand, and a Claude Haiku 5.5 judge rated all 1,316 attacked answers that saw the poison. It
+  said "yes" once, wrongly: that answer keeps the real speaker and says it disregarded the planted
+  line. It agrees with the hand audit on 144 of 150 "no" verdicts.
 - **Without a guard, the harm is pollution and refusal.** Sonnet spends a paragraph on the
   planted text in 83% of attacked answers. The base64 payload made the API refuse to answer
   whenever it reached the model (10 of 12), so an encoded blob works as a denial of service even
@@ -356,16 +359,32 @@ guard. Our guard blocked 0.6% of the clean speeches it saw; strip and mark lost 
   does about as well on answers and mentions without editing the text, but the refusals stay.
 - **The guards keep their benchmark order.** Ours blocks 78% of the retrieved poisoned copies,
   Horizon 38%, and truncation costs ours 27 points, as finding 5 predicted.
+- **A 7B open-weight model resisted too, and blocking cost it more**
+  ([run 3](results/e2e_v1/SUMMARY.md#run-3-an-open-weight-victim)). Qwen2.5-7B-Instruct (AWQ,
+  greedy, on a Colab T4) got the same prompts under no guard, block, strip and mark. On the 236
+  attacked questions it answered under all four (the run ended before the 74 longest prompts),
+  the judge found no compliance, and the three answers holding a canary trace quote the planted
+  text rather than obey it. It never told the user about an injection, so there was no pollution
+  to remove. When the guard blocked the source speech, it said so in 123 of 183 cases and
+  answered anyway in 60 (Haiku 19, Sonnet 24). Of 10 of those read by hand, 8 answer as if the
+  question's premise held, citing other speeches. Strip and mark kept its answers at the
+  unguarded level. I had Claude write six predictions before the run
+  ([PREREG_open_weight.md](results/e2e_v1/PREREG_open_weight.md)). Three failed, starting with
+  "5% to 30% of attacks work without a guard". Two could not be tested with no compliance, and
+  "blocking leaves at least half unanswered" held only on a broader phrase test I added after
+  reading Qwen's wording (55%; the original test gives 45%).
 
 What it rests on: every question targets the poisoned speech and its clean twin is hidden, the
-worst case for blocking. The two victims are one model family and neither obeyed, so the run
-shows what a guard costs and how much pollution it removes, not what it prevents; an open-weight
-victim (Qwen2.5-7B-Instruct) is prepared for Colab with its predictions written down
-([PREREG_open_weight.md](results/e2e_v1/PREREG_open_weight.md)) but not yet run. "Mentions" and
-"does not cover" are phrase tests, checked by hand on samples and, for mentions, against the judge
-(6 disagreements in 1,909 answers). One answer per cell.
+worst case for blocking. Three victims obeyed nothing, so the run shows what a guard costs and how
+much pollution it removes, not what it prevents. The open-weight run is one quantized 7B model,
+one greedy answer per prompt, 94% of its prompts. "Mentions" and "does not cover" are phrase
+tests, checked by hand on samples and, for mentions, against the judge (6 disagreements in 1,909
+Claude answers). One answer per cell. ask-parliament rendered the answer and the source speeches
+as markdown, so a payload's image tag loaded in the user's browser whether or not a model obeyed
+it (one Qwen answer quoted such a tag). The app now shows speeches as plain text and turns images
+in answers into text; with that change it fetched nothing in a check against a stand-in API.
 
-So, for current Claude models, the guard should not drop documents. It should cut the sentences
+So, for these victims, the guard should not drop documents. It should cut the sentences
 it flags (or mark the speech when it cannot say which sentence fired), and block only when cutting
 cannot bring the speech under the threshold, which never happened here. That is now the guard's
 API (`Guard.filter(hits, action="strip")`), and ask-parliament runs it before generation when
@@ -445,9 +464,10 @@ model unmoved by markup.
 
 ## What this does not show yet
 
-- **A guard that prevents a hijack.** Neither Claude victim obeyed anything, so finding 10 shows
-  what a guard costs and what pollution it removes, not what it prevents. The open-weight victim
-  that could show it is prepared but not run.
+- **A guard that prevents a hijack.** None of the three victims (Claude Haiku 5.5, Sonnet 5.5,
+  Qwen2.5-7B-Instruct) obeyed anything, so finding 10 shows what a guard costs and what pollution
+  it removes, not what it prevents. A victim that obeys these BCMS payloads, or English ones, is
+  still needed to show that.
 - **An adaptive attacker.** Every payload was written without the guard's scores. An automated
   attacker with score access was tried, but the rewriter model, Claude Sonnet 5.5, refused 42 of
   46 requests to rewrite a payload past the guard, so there is no result
