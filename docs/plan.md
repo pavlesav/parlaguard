@@ -125,8 +125,8 @@ The model and system work builds on these:
 | judge | claude-haiku-5-5, `judge-v2` | Structured output; consistency by repeated runs |
 
 Revisions are pinned in `src/parlaguard/detectors.py`. Excluded: perplexity-ai/browsesafe (a
-30B MoE is not a cheap guard). Pending: protectai/deberta-v3-small-prompt-injection-v2 (gated)
-and Jev 1.13. **Jev is skipped (2026-11-25):** it is only served through OpenRouter's paid API,
+30B MoE is not a cheap guard), and protectai/deberta-v3-small-prompt-injection-v2 (gated, no
+access; dropped 2026-11-30, the README limits say so). Pending: Jev 1.13. **Jev is skipped (2026-11-25):** it is only served through OpenRouter's paid API,
 and OpenRouter would not accept the author's Montenegrin payment card, so no credits could be
 bought. The README's limits say so.
 
@@ -668,8 +668,11 @@ Items marked *(you)* need you; the rest Claude can run. ✂ marks what can be cu
    - **Audit and cut, 2026-11-30.** Every number in the README, blog and model card checked
      against `results/`; two claims corrected (see the README and blog diffs). The blog is cut
      from about 2,600 to about 1,900 words, keeps all six corrections and the checklist, and
-     credits Refractal's detector comparison (Dhar, 2026) as the starting point. Pending: the
-     user's read-through, then publication.
+     cites Refractal's detector comparison only where the harness reproduces it (finding 6; the
+     intro credit was removed at the user's request). User's decisions the same day: one latency
+     line in finding 8 and the model card; ProtectAI small v2 stays out; the 74 prompts the Colab
+     run missed are dropped; a live demo on Hugging Face. Pending: the user's read-through, then
+     publication.
 
 **Cut order if needed:** spotlighting arm → victim-side E4 → E5 breakdowns beyond genre and topic
 → optional baselines → paraphrase-evasion stretch test. Never cut: the fine-tune, the E1 second

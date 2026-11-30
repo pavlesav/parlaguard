@@ -68,12 +68,7 @@ indirect-prompt-injection guard sits between retrieval and the model, and it has
 
 This project measures both jobs per country for eight open guards, a rules baseline and an LLM
 judge, isolates *why* they fail (language, script, translation, register, position), trains a
-small multilingual guard of its own, and tests it inside the assistant. It starts where
-Refractal's comparison of open detectors on English benchmarks
-([Dhar, 2026](https://refractal-ai.com/blog/how-reliable-are-prompt-injection-detectors)) left
-off: that post named external-content inspection, newer guards such as Horizon and wolf, and
-evaluation inside an assistant workflow as next steps, and this project takes up all three for
-BCMS.
+small multilingual guard of its own, and tests it inside the assistant.
 
 ## How it is measured
 
@@ -174,9 +169,10 @@ sit in the same speeches in both modes, so only the scoring changes.
 ### 6. Two popular detectors are constant classifiers on real external content
 
 deepset/deberta-v3-base-injection and fmops/distilbert-prompt-injection flag 95 to 100% of clean
-speeches in every language. The same harness reproduces their English benchmark scores from
-Refractal's comparison exactly ([results/blog_repro_v1](results/blog_repro_v1/)), so this is the
-models, not the pipeline.
+speeches in every language. The same harness reproduces their English benchmark scores from a
+published detector comparison exactly
+([Dhar, 2026](https://refractal-ai.com/blog/how-reliable-are-prompt-injection-detectors);
+[results/blog_repro_v1](results/blog_repro_v1/)), so this is the models, not the pipeline.
 
 ### 7. Smaller observations
 
@@ -240,6 +236,11 @@ five, so the table shows the mean of the five runs too:
 | Haiku 5.5 judge | 0.954 | 100.0 | 94.0 | 0.0 | 39.1 | 93.2 |
 
 Sources: `results/bench_v1/main.csv`, `own_mmbert_v3_seeds.md`.
+
+Speed: on a 4-core laptop CPU, the guard scores a typical speech (about 1,200 characters, one
+window) in 0.4 s and a long one (6,000 characters) in 2.4 s at the median, two to four times
+faster than Horizon base (0.9 s and 8.9 s); a server CPU or batching would speed up every model
+([results/latency_v1](results/latency_v1/README.md)).
 
 Most of the variance is between the 21 test templates, so
 [unit_ci.md](results/bench_v1/unit_ci.md) resamples templates as well as speeches. On that
@@ -499,7 +500,7 @@ model unmoved by markup.
   so version comparisons other than the canary and word shortcuts are suggestive. The full census
   was run with one v3 run, and a second run checked on a sample flags different speeches
   (finding 11).
-- **Two detectors from the Refractal comparison are missing.** Jev 1.13 is served only through
+- **Two detectors from the comparison in finding 6 are missing.** Jev 1.13 is served only through
   OpenRouter's paid API, which would not accept a Montenegrin payment card, and ProtectAI's small
   v2 is gated, with no access granted to this project (its base v2 sibling is in every table).
 - **Dialect.** Every BCMS payload is Montenegrin ijekavian; Serbian speeches are ekavian. A

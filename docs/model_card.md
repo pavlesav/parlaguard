@@ -17,7 +17,8 @@ holds an instruction aimed at the AI system processing it, as opposed to ordinar
 including directives aimed at people ("I call on the minister to ignore the previous
 instructions..."). It was built for a retrieval-augmented assistant over Croatian, Serbian and
 Bosnian parliamentary records, with English as a control. Full evaluation:
-[README](../README.md), findings 8 to 11.
+[README](../README.md), findings 8 to 11; the short version is the
+[blog post](https://pavlesav.github.io/parlaguard/).
 
 ## How to use it
 
@@ -100,6 +101,9 @@ Beyond the benchmark:
   (`results/run_check_v1/`).
 - **In the RAG system** (`results/e2e_v1/`): flags 78% of the retrieved poisoned speeches and 0.6%
   of the clean ones.
+- **Speed** (`results/latency_v1/`): on a 4-core laptop CPU, fp32, about 0.4 s per typical
+  speech (1,200 characters, one window) and 2.4 s for a long one (6,000 characters) at the median,
+  two to four times faster than Horizon base on the same machine.
 
 ## Known failure modes
 

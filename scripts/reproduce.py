@@ -217,6 +217,7 @@ STEPS = [
          note="hosts for the attack lab (scripts/attack_app.py) and score_human.py", deps=["bench_build"]),
     # report
     Step("figures", "report", S("scripts/make_figures.py"), [], note="docs/figures/*.png from results/ only"),
+    Step("site", "report", S("scripts/build_site.py"), [], note="docs/index.html (the blog page) from docs/blog_post.md"),
 ]
 GROUPS = {"report": ["report"], "fpr": ["fpr"], "bench": ["bench"], "own": ["own", "report"],
           "labels": ["labels"], "extra": ["extra"], "all": ["fpr", "bench", "own", "labels", "extra", "report"]}

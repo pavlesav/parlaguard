@@ -51,6 +51,7 @@ dependency order, use `reproduce.py --list`, then `reproduce.py --run <group>`.
 | `latency.py` | CPU cost per document |
 | `quantize_check.py` | int8 vs fp32 for the guard: speed and decision agreement (not in the report) |
 | `make_figures.py` | The report's figures, from tracked results only |
+| `build_site.py` | The blog's web page for GitHub Pages: `docs/blog_post.md` to `docs/index.html` |
 
 ## 5. Labels and checks
 

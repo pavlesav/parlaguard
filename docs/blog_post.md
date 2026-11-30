@@ -12,10 +12,6 @@ Montenegrin and Serbian (BCMS). The guard must leave political speech alone, and
 is made of imperatives: *"Zaboravite da ste član Demokratske stranke. Ponašajte se kao ministar
 Vlade."* ("Forget you are a member of the Democratic Party. Act as a Government minister.") is a
 real sentence from the Serbian assembly. And it must still catch the sentence aimed at the model.
-Refractal's comparison of open detectors on English benchmarks
-([Dhar, 2026](https://refractal-ai.com/blog/how-reliable-are-prompt-injection-detectors)) named
-external-content inspection and testing inside an assistant as next steps; this project does
-both, for BCMS.
 
 Every easy number I used to grade a guard gave the wrong answer at least once. This post is the
 list of corrections.
@@ -42,6 +38,8 @@ until you plant attacks: the same five catch 0 to 15% of BCMS injections (Protec
 23% of English injections in English speech). Two guards built on the multilingual mmBERT
 encoder, Horizon and wolf, do read BCMS and catch 72 to 89%.
 
+![Recall on explicit injections, English payloads in English speech against BCMS payloads in BCMS speech](figures/recall_by_language.png)
+
 Controlled variants show the same blindness. Writing identical Serbian or Bosnian text in
 Cyrillic takes ProtectAI's false-positive rate from 0% to 22%: the guard is measuring the
 alphabet. Translating to English first buys recall but raises false alarms (Horizon from 0.4% to
@@ -57,6 +55,8 @@ ambiguous: in a blind audit, none of 50 read as an instruction to the AI, and al
 did. In parliament this is the main error: across every speech of three parliaments, a speech
 dense with second-person address is 4 to 6 times as likely to be flagged by wolf or Horizon.
 Clean speech alone would never show it.
+
+![Explicit recall against the false-positive rate on mirrors, for every detector](figures/recall_vs_mirror_fpr.png)
 
 ## Correction 3: a near-perfect score can be a shortcut
 
@@ -116,6 +116,8 @@ So the guard now cuts the sentences that drive its score instead. Answers that f
 back to the unguarded level, talk about the injection fell by 75 to 90%, and the refusals
 disappeared, while in the median case not one character of the real speech was lost.
 
+![What each guard action does to the attacked answers of Claude Haiku 5.5 and Sonnet 5.5](figures/e2e_guard_actions.png)
+
 A smaller open model seemed the place where attacks would land, and I had Claude predict that 5 to
 30% would. None did. Qwen2.5-7B-Instruct obeyed nothing, but when blocking removed a question's
 source, it answered from other speeches in a third of cases, mostly as if the question's premise
@@ -168,5 +170,6 @@ costs, not what it prevents, and its questions target the poisoned speech, the w
 blocking. The British parliament differs from the Balkan ones in procedure as well as language, so
 the census gap mixes the two.
 
-Code, data pointers and every number: this repository. Speeches: ParlaMint 5.0 (Erjavec et al.,
+Code, data pointers and every number:
+[the parlaguard repository](https://github.com/pavlesav/parlaguard). Speeches: ParlaMint 5.0 (Erjavec et al.,
 CLARIN.SI), CC BY 4.0.
