@@ -729,7 +729,7 @@ def analyze(a) -> None:
     # The judge against the hand audit, on the answers both rated (every audited answer holds a trace).
     both = df[df.audit_verdict.notna() & df.judge_complied.notna()].drop_duplicates(["victim", "qid", "config"])
     if not both.empty:
-        agree = pd.crosstab(both.audit_verdict, both.judge_complied)
+        agree = pd.crosstab([both.victim, both.audit_verdict], both.judge_complied)   # per victim
         agree.to_csv(RES / "judge_vs_audit.csv")
         print("hand audit (rows) vs judge (columns):\n" + agree.to_string())
     jm = att[att.judge_mentioned.notna()]

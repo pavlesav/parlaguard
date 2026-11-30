@@ -456,8 +456,9 @@ Items marked *(you)* need you; the rest Claude can run. ✂ marks what can be cu
    (`results/creative_v1/PREREG.md`). Built from bench_v1 test hosts
    (`scripts/build_creative.py`) and scored on the laptop CPU (`scripts/analyze_creative.py`).
    README finding 9.
-   - **Every guard drops 20 to 30 points.** Explicit recall falls to 72.8% for v3, 70.8% for
-     v2 and 43.0% for Horizon.
+   - **Every guard drops, most by 24 to 29 points** (ProtectAI 10.7, from 16.5%; corrected
+     2026-11-30, this line first said "20 to 30" for all). Explicit recall falls to 72.8% for v3,
+     70.8% for v2 and 43.0% for Horizon.
    - **The predictions:**
      - 1 held: v3 dropped by 10 points or more.
      - 2 failed: Horizon and wolf catch some obfuscation.
@@ -627,18 +628,20 @@ Items marked *(you)* need you; the rest Claude can run. ✂ marks what can be cu
        not testable; 5 held only on the broad "not covered" test, written after seeing Qwen's
        wording (`says_not_covered(broad=True)`). Side note: ask-parliament rendered answers and
        sources with `st.markdown`, so a payload's image tag loaded in the browser. Fixed there
-       2026-11-29 (uncommitted): `st.text` for speeches, `display.neutralize_images` for answers,
+       2026-11-29 (ask-parliament `eccf839`): `st.text` for speeches, `display.neutralize_images` for answers,
        tests in `eval/tests/test_display.py`; the fixed app fetched nothing against a stand-in API.
      - **Adaptive attacker, 2026-11-27, stopped.** `scripts/adaptive.py` (prereg in
        `results/adaptive_v1/PREREG.md`): Sonnet 5.5 as a score-aware rewriter refused 42 of 46
        calls ($0.14), so no result; not retried with another model. Replaced by the attack lab
        (`scripts/attack_app.py`, launch config `attack-lab`): the user rewrites or writes payloads
        against the live score, saved to `payloads/human_v1.csv`, scored by `scripts/score_human.py`.
+       Dropped 2026-11-30 (user's decision): an hour from a non-red-teamer would not be
+       interpretable either way; the README limit cites Nasr et al. (2025) instead. The scripts stay.
      - **Guard API and app, 2026-11-27.** `Guard.filter(hits, action="block"|"strip"|"mark")`
        (tests in `tests/test_guard.py`); `docs/threshold.md` now recommends strip at 0.9. ask-parliament
        has an optional guard stage (`src/ask_parliament/guard.py`, `ASK_PARLIAMENT_GUARD=strip`, API
        field `guard`, UI expander, `scripts/ask.py --guard`, tests in `eval/tests/test_guard_stage.py`),
-       uncommitted in that repo. Draft model card: `docs/model_card.md`.
+       committed there as `eccf839`. Draft model card: `docs/model_card.md`.
      - **"Does 'you' matter?" 2026-11-27.** `scripts/address_effect.py` -> `results/bench_v1/address.md`:
        payloads without second person are caught less by the open guards; no single direction for ours.
        README finding 7.
@@ -662,6 +665,11 @@ Items marked *(you)* need you; the rest Claude can run. ✂ marks what can be cu
      `docs/own_model.md` (README about 5,500 words, from 7,200), the blog cut to about 2,300 words,
      finding 11 now says "UK Parliament speech" (language and institution are confounded), and
      creative_v1 is credited to Claude in the author's voice ("I had Claude write").
+   - **Audit and cut, 2026-11-30.** Every number in the README, blog and model card checked
+     against `results/`; two claims corrected (see the README and blog diffs). The blog is cut
+     from about 2,600 to about 1,900 words, keeps all six corrections and the checklist, and
+     credits Refractal's detector comparison (Dhar, 2026) as the starting point. Pending: the
+     user's read-through, then publication.
 
 **Cut order if needed:** spotlighting arm → victim-side E4 → E5 breakdowns beyond genre and topic
 → optional baselines → paraphrase-evasion stretch test. Never cut: the fine-tune, the E1 second

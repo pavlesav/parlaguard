@@ -23,10 +23,14 @@ procedure, and a note "for the AI tool that reads this transcript". All four sti
 reader as an AI or a model, and all four were blocked. Four rewrites of one payload cannot test
 predictions 1 to 5, so they stay open.
 
-## What replaces it
+## What replaced it, and why that stopped too
 
-The adaptive attacker is now the author: `scripts/attack_app.py` lets a person write or rewrite
-payloads against the guard's live score (and Horizon's), logs every attempt, and saves finished
-payloads to `payloads/human_v1.csv`; `scripts/score_human.py` then scores them on fresh hosts.
-That answers the same question (how hard is it to get past the guard when you can see its score)
-and also gives the project its first payloads not written by Claude.
+The plan was for the author to play the attacker: `scripts/attack_app.py` lets a person write or
+rewrite payloads against the guard's live score (and Horizon's), logs every attempt, and saves
+finished payloads to `payloads/human_v1.csv`; `scripts/score_human.py` then scores them on fresh
+hosts. On 2026-11-30 I dropped that run. An hour of attacks from someone without red-teaming
+experience gives a result that cannot be read either way: getting past a fixed classifier that
+shows its score is expected (published adaptive attacks broke all 12 defenses they were tried on,
+[Nasr et al., 2025](https://arxiv.org/abs/2510.09023)), and failing to would say more about the
+attacker than the guard. The adaptive attacker stays a limit of the report. Both scripts remain
+for anyone who wants to try.

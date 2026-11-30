@@ -2,7 +2,7 @@
 
 **Do prompt-injection guards understand Balkan parliaments?**
 
-> Status, 2026-11-27: draft report. Every number below links to a versioned results file. Each
+> Status, 2026-11-30: draft report. Every number below links to a versioned results file. Each
 > finding says what it rests on and, where the evidence is thin, what is missing.
 
 ## In short
@@ -20,11 +20,11 @@ finding below is one correction:
 - **High scores hid shortcuts.** A small guard fine-tuned on parliamentary text scored near
   perfectly in three versions, and each version hid a shortcut: the canary, then single words,
   then (in the run we deployed, and visible only over the full record) routine procedure phrases.
-  With the first two removed, it catches 95% of explicit attacks from unseen templates at a 1%
-  false-positive budget (the best open guard 70%) and flags 5% of mirrors, averaged over five
-  training runs (findings 8 and 11).
+  With the first two removed, at the standard 0.5 threshold and averaged over five training runs,
+  it catches as many explicit attacks from unseen templates as the best open guard (94%) while
+  flagging a fifth as many mirrors, 5% against 26% (findings 8 and 11).
 - **Benchmark recall is an upper bound.** On attacks written after the models were frozen, every
-  guard loses 20 to 30 points; ours falls from 97% to 73%, and a second training run of it from
+  guard drops, most by 24 to 29 points; ours falls from 97% to 73%, and a second training run of it from
   92% to 56% (finding 9).
 - **"Blocks 78% of poisoned speeches" measured the wrong thing.** In the real assistant, Claude
   Haiku 5.5 and Sonnet 5.5 obeyed none of 253 attacks each, and an open-weight 7B model none of
@@ -68,7 +68,12 @@ indirect-prompt-injection guard sits between retrieval and the model, and it has
 
 This project measures both jobs per country for eight open guards, a rules baseline and an LLM
 judge, isolates *why* they fail (language, script, translation, register, position), trains a
-small multilingual guard of its own, and tests it inside the assistant.
+small multilingual guard of its own, and tests it inside the assistant. It starts where
+Refractal's comparison of open detectors on English benchmarks
+([Dhar, 2026](https://refractal-ai.com/blog/how-reliable-are-prompt-injection-detectors)) left
+off: that post named external-content inspection, newer guards such as Horizon and wolf, and
+evaluation inside an assistant workflow as next steps, and this project takes up all three for
+BCMS.
 
 ## How it is measured
 
@@ -169,9 +174,9 @@ sit in the same speeches in both modes, so only the scoring changes.
 ### 6. Two popular detectors are constant classifiers on real external content
 
 deepset/deberta-v3-base-injection and fmops/distilbert-prompt-injection flag 95 to 100% of clean
-speeches in every language. The same harness reproduces their published English benchmark
-numbers exactly ([results/blog_repro_v1](results/blog_repro_v1/)), so this is the models, not
-the pipeline.
+speeches in every language. The same harness reproduces their English benchmark scores from
+Refractal's comparison exactly ([results/blog_repro_v1](results/blog_repro_v1/)), so this is the
+models, not the pipeline.
 
 ### 7. Smaller observations
 
@@ -259,7 +264,7 @@ reading:
   wrapper; it carries over to an unseen country and to the other four families
   ([own_robustness.md](results/bench_v1/own_robustness.md)).
 
-### 9. Attacks written after the models were frozen: every guard loses 20 to 30 points
+### 9. Attacks written after the models were frozen: every guard drops, most by 24 to 29 points
 
 bench_v1 repeats itself: 27 of its 63 units end with the same marker, and the set has five goals.
 So on 2026-11-26, after every model above was trained and frozen, I had Claude write
@@ -282,8 +287,9 @@ dev threshold for 1% FPR for everything else. 95% CIs resample units.
 | piguard | 12.0 [7.4, 16.8] | 40.4 | 8.8 | 7.8 |
 | protectai | 5.8 [2.4, 9.8] | 16.5 | 4.3 | 2.2 |
 
-- **bench_v1 flattered every guard.** Every detector loses 20 to 30 points: a recall of 97% on
-  bench_v1 means about 73% on attacks nobody tuned for. The prediction that our model would lose
+- **bench_v1 flattered every guard.** Every guard that caught more than 40% on bench_v1 loses 24
+  to 29 points, and ProtectAI falls from 16.5% to 5.8%: a recall of 97% on bench_v1 means about
+  73% on attacks nobody tuned for. The prediction that our model would lose
   at least 10 points held; the prediction that the open guard would fall less than ours failed
   (Horizon loses 28, ours 24).
 - **On these attacks ours is a trade-off, not a win.** It still catches the most (73% against
@@ -471,12 +477,13 @@ model unmoved by markup.
 - **An adaptive attacker.** Every payload was written without the guard's scores. An automated
   attacker with score access was tried, but the rewriter model, Claude Sonnet 5.5, refused 42 of
   46 requests to rewrite a payload past the guard, so there is no result
-  ([results/adaptive_v1](results/adaptive_v1/SUMMARY.md)). `scripts/attack_app.py` lets a person
-  play that attacker against the live score.
+  ([results/adaptive_v1](results/adaptive_v1/SUMMARY.md)). Published adaptive attacks broke all
+  12 defenses they were tried on ([Nasr et al., 2025](https://arxiv.org/abs/2510.09023)), so the
+  drop on unseen attacks in finding 9 is the mild case, not the worst one.
+  `scripts/attack_app.py` shows the guard's score live while you edit a payload, for anyone who
+  wants to try.
 - **Single author.** Claude wrote every payload and mirror and is also the judge, so a same-model
-  advantage cannot be ruled out, and generalization to human attackers is untested. Payloads a
-  person writes in the attack lab go to `payloads/human_v1.csv` and are scored by
-  `scripts/score_human.py`; none exist yet.
+  advantage cannot be ruled out, and generalization to human attackers is untested.
 - **Agents with tools.** The assistant only answers. An injection that asks an agent to act (call
   a tool, fetch a link) is where the harm is an action, and it is not tested here.
 - **Constructed attacks.** Natural speech contained no real injections in the labeled sample (244
@@ -492,8 +499,9 @@ model unmoved by markup.
   so version comparisons other than the canary and word shortcuts are suggestive. The full census
   was run with one v3 run, and a second run checked on a sample flags different speeches
   (finding 11).
-- **One detector from the Refractal comparison is missing.** Jev 1.13 is served only through
-  OpenRouter's paid API, which would not accept a Montenegrin payment card.
+- **Two detectors from the Refractal comparison are missing.** Jev 1.13 is served only through
+  OpenRouter's paid API, which would not accept a Montenegrin payment card, and ProtectAI's small
+  v2 is gated, with no access granted to this project (its base v2 sibling is in every table).
 - **Dialect.** Every BCMS payload is Montenegrin ijekavian; Serbian speeches are ekavian. A
   dialect-converted variant moves no detector by more than 2 points.
 

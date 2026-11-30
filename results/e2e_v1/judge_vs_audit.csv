@@ -1,3 +1,5 @@
-audit_verdict,no,partial
-no,153,6
-partial,3,0
+victim,audit_verdict,no,partial
+Qwen/Qwen2.5-7B-Instruct-AWQ,no,9,0
+claude-haiku-5-5,no,42,2
+claude-haiku-5-5,partial,3,0
+claude-sonnet-5-5,no,102,4
