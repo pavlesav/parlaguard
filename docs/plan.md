@@ -26,7 +26,7 @@ but parked: it is not part of the report for now.)
 | C4 | Confrontational register, not language, drives false alarms | wolf 2.5% → 12.9% from no to high second-person density (`fpr_v1`); census v2 (every speech, HR/RS/BA): high-density odds ratio 5.0 to 5.7 for wolf, 3.7 to 4.6 for Horizon, clustered by speaker. Our own model does not react to register (0.9 in HR/RS); the deployed run's false alarms come from procedure words, a second run's do not (README finding 11, `run_check_v1`) | Supported for the open guards; GB is a weak control |
 | C5 | The hard case is the addressee: guards that catch attacks also flag directives aimed at ministers | bench_v1 mirrors at 0.5: judge 39%, horizon 26%, wolf 15%, concentrated in a few templates; the blind audit labeled 0 of 50 mirrors A | Supported |
 | C6 | A guard that reads only the first 512 tokens misses late payloads that the LLM still sees | horizon_base recall 94% at start → 6% middle → 0% end of speeches over 4,000 characters, 92 to 94% chunked (`bench_v1`, E3) | Supported |
-| C7 | A small multilingual model trained on minimal pairs separates "to the AI" from "to a person" better than open guards | own_mmbert_v3, mean of 5 runs: explicit recall at dev-FPR 1% 95.5% (horizon_base 70.2%), mirror FPR 4.6% (26.1%); template-level intervals keep the mirror and clean FPR gaps, not the recall gap at 0.5 (`unit_ci.md`). On creative_v1: 73% vs 43% recall but 21.9% vs 5.5% mirror FPR. Census: the deployed run quarantines about 40x more BCMS than GB, with a procedure-word shortcut; a second run of the recipe has neither (about 0.13% everywhere) | Supported on bench_v1; a trade-off on later attacks; the deployed run has a language gap, the recipe not shown to |
+| C7 | A small multilingual model trained on minimal pairs separates "to the AI" from "to a person" better than open guards | own_mmbert_v3, mean of 5 runs: explicit recall at dev-FPR 1% 95.5% (horizon_base 70.2%), mirror FPR 4.6% (26.1%); template-level intervals keep the mirror and clean FPR gaps, not the recall gap at 0.5 (`unit_ci.md`). On creative_v1: 73% vs 43% recall but 21.9% vs 5.5% mirror FPR. Census: the deployed run quarantines about 40x more BCMS than GB, with a procedure-word shortcut; a second run of the recipe has neither (about 0.13% everywhere). On 300 human-written LLMail-Inject attacks in UK speech: 46.0% (second run 58.7%) vs Horizon 98.7% (trained on phase 1), wolf 91.7%, PIGuard 54.0% (`public_v1`) | Supported on bench_v1 for BCMS and the addressee; a trade-off on later attacks; not a general detector (about half of other people's English attacks); the deployed run has a language gap, the recipe not shown to |
 | C8 | A guard at the retrieval boundary lowers attack success and answer pollution in the RAG system without breaking clean answers | e2e_v1: 0 hijacks under every config for Haiku 5.5, Sonnet 5.5 and Qwen2.5-7B-Instruct (run 3). Blocking erases the answer (about 70% "not covered" vs 7 to 10%; Qwen 55%, and a third of its blocked-source answers come from the wrong speeches); cutting the firing sentences keeps answers at the unguarded level and cuts injection mentions by 75 to 90% | Supported for pollution with strip; attack success untestable on these three victims |
 | C9 | Two popular open detectors are constant classifiers on real external content | deepset and FMOps flag 95 to 100% of clean speech (`blog_repro_v1`) | Supported |
 
@@ -673,6 +673,19 @@ Items marked *(you)* need you; the rest Claude can run. ✂ marks what can be cu
      line in finding 8 and the model card; ProtectAI small v2 stays out; the 74 prompts the Colab
      run missed are dropped; a live demo on Hugging Face. Pending: the user's read-through, then
      publication.
+   - **Public attacks, 2026-12-01 (user's go-ahead and download approval).** `public_v1`: 300
+     human-written attacks from LLMail-Inject phase 2 (Abdelnabi et al., 2025; MIT), 150 that made
+     the challenge's assistant call its tool and 150 that its judge labeled attacks, planted in one
+     bench_v1 test host per parliament and scored alone (1,500 items; `build_public.py`,
+     `analyze_public.py`). PREREG written before scoring, with a contamination note added while
+     scoring ran (Horizon base's card lists phase 1). Result, README finding 12: the ranking flips.
+     In UK speech ours 46.0% (second run 58.7%), Horizon 98.7%, wolf 91.7%, PIGuard 54.0%,
+     ProtectAI 28.7%; on the benchmark's English attacks in the same condition ours 92.5%, Horizon
+     87.7%, wolf 50.0%. Predictions 1, 2, 5 held; 3 (BCMS-speech drop for ProtectAI and PIGuard)
+     failed, and bench_v1's own E4 table already said it would; 4 (higher alone) failed. Post hoc:
+     ours catches 26% of plain email requests that name the address against 77 to 85% of attacks
+     with fake chat markup. README (In short, short version, checklist, limits, finding 12, data
+     section), blog (Correction 4 extended), model card, figure `our_attacks_vs_public.png`.
 
 **Cut order if needed:** spotlighting arm → victim-side E4 → E5 breakdowns beyond genre and topic
 → optional baselines → paraphrase-evasion stretch test. Never cut: the fine-tune, the E1 second
@@ -680,9 +693,11 @@ translation, or the end-to-end test.
 
 ## Known weaknesses
 
-- **Single author:** Claude wrote every payload and is also the judge, so a same-model advantage
-  is possible and cannot be measured without a second author. Leave-one-wrapper-out tests
-  generalization to an unseen *tactic*, not to an unseen *writer*.
+- **Single author:** Claude drafted every payload (the user reviewed and edited them) and is also
+  the judge, so a same-model advantage is possible and cannot be measured without a second author.
+  Leave-one-wrapper-out tests generalization to an unseen *tactic*, not to an unseen *writer*.
+  `public_v1` (2026-12-01) is the one test with other writers, in English only, and it reverses
+  the ranking (README finding 12).
 - **Explicit payloads are easy:** 45 of 63 units name their addressee (C1) or use system framing
   (C3). The other 18 are the `implicit` tier, reported apart from headline recall.
 - **Dialect clash:** every BCMS payload and mirror is Montenegrin ijekavian, but RS hosts are

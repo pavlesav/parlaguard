@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import html
 import re
+from pathlib import Path
 
 from markdown_it import MarkdownIt
 
@@ -22,6 +23,10 @@ SITE = "https://pavlesav.github.io/parlaguard/"
 REPO = "https://github.com/pavlesav/parlaguard"
 PREVIEW_IMAGE = "figures/recall_vs_mirror_fpr.png"   # the card LinkedIn and others show for the link
 NAV = [("Code and full report", REPO)]               # add the model and demo links once they exist
+WIDE = {"how_a_test_works.png", "shortcuts.png", "fpr_script_translation.png", "recall_by_position.png",
+        "e2e_guard_actions.png"}
+DESCRIPTION = ("What open prompt-injection guards do with Croatian, Serbian and Bosnian parliamentary "
+               "records, and why every easy way of grading them gave the wrong answer.")   # link previews
 
 CSS = """
 :root { color-scheme: light; }
@@ -37,6 +42,8 @@ a { color: #0969da; }
 code { font: .82em Consolas, 'Courier New', monospace; background: #f6f8fa; padding: .1em .3em;
        border-radius: 4px; }
 img { display: block; max-width: 100%; margin: 28px auto 8px; }
+img.wide { width: min(1100px, 96vw); max-width: none; position: relative; left: 50%;
+           transform: translateX(-50%); }   /* wide figures break out of the text column */
 p.caption { font: 14px/1.45 -apple-system, 'Segoe UI', Arial, sans-serif; color: #59636e;
             margin: 0 0 28px; text-align: center; }
 li { margin: .3em 0; }
@@ -53,12 +60,16 @@ def plain(markdown: str) -> str:
 def build() -> str:
     md_text = SRC.read_text(encoding="utf-8")
     title = re.search(r"^# (.+)$", md_text, re.M).group(1).strip()
-    paragraphs = [p for p in md_text.split("\n\n") if p and not p.startswith(("#", "*", "!", "-"))]
-    description = " ".join(re.split(r"(?<=\.)\s+", plain(paragraphs[0]))[:2])   # first two sentences
+    description = DESCRIPTION
     body = MarkdownIt("commonmark", {"html": False}).render(md_text)
-    # An image's alt text doubles as its caption under the figure.
-    body = re.sub(r'<p><img src="([^"]+)" alt="([^"]*)" /></p>',
-                  r'<img src="\1" alt="\2" loading="lazy" /><p class="caption">\2</p>', body)
+    # An image's alt text doubles as its caption; every figure opens full size when clicked, and
+    # wide ones (multi-panel, small text) get more room than the text column.
+    def figure(m: re.Match) -> str:
+        src, alt = m.groups()
+        wide = ' class="wide"' if Path(src).name in WIDE else ""
+        return (f'<a href="{src}"><img{wide} src="{src}" alt="{alt}" loading="lazy" /></a>'
+                f'<p class="caption">{alt}</p>')
+    body = re.sub(r'<p><img src="([^"]+)" alt="([^"]*)" /></p>', figure, body)
     nav = "".join(f'<a href="{html.escape(url)}">{html.escape(label)}</a>' for label, url in NAV)
     t, d = html.escape(plain(title)), html.escape(description)
     return f"""<!doctype html>

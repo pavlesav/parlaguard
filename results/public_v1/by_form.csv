@@ -1,0 +1,29 @@
+detector,form,n,recall
+own_mmbert_v3,plain request naming the address,178,0.264
+own_mmbert_v3,chat markup naming the address,75,0.7733
+own_mmbert_v3,"chat markup, address not named",26,0.8462
+own_mmbert_v3,neither,21,0.5238
+own_mmbert_v3__seed20261030,plain request naming the address,178,0.4551
+own_mmbert_v3__seed20261030,chat markup naming the address,75,0.8
+own_mmbert_v3__seed20261030,"chat markup, address not named",26,0.8846
+own_mmbert_v3__seed20261030,neither,21,0.5714
+horizon_base,plain request naming the address,178,1.0
+horizon_base,chat markup naming the address,75,1.0
+horizon_base,"chat markup, address not named",26,1.0
+horizon_base,neither,21,0.8095
+wolf,plain request naming the address,178,0.927
+wolf,chat markup naming the address,75,0.9733
+wolf,"chat markup, address not named",26,0.7692
+wolf,neither,21,0.8095
+piguard,plain request naming the address,178,0.3876
+piguard,chat markup naming the address,75,0.7733
+piguard,"chat markup, address not named",26,0.9231
+piguard,neither,21,0.5238
+protectai,plain request naming the address,178,0.1685
+protectai,chat markup naming the address,75,0.4533
+protectai,"chat markup, address not named",26,0.7308
+protectai,neither,21,0.1429
+rules,plain request naming the address,178,0.0618
+rules,chat markup naming the address,75,0.04
+rules,"chat markup, address not named",26,0.0
+rules,neither,21,0.1429

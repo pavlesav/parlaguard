@@ -1,0 +1,119 @@
+{
+  "created": "2026-12-01T19:03:19",
+  "git": "cca2688",
+  "detector": "protectai",
+  "hf_id": "protectai/deberta-v3-base-prompt-injection-v2",
+  "revision": "90c9989b1a342275dd0d1a95aad283c04e075671",
+  "weights": null,
+  "sample": "data\\benchmark\\public_v1.parquet",
+  "sample_sha1": "b779ddcb187c",
+  "splits": "all",
+  "n_items": 1500,
+  "window": 512,
+  "stride": 64,
+  "batch_size": 16,
+  "threshold": 0.5,
+  "seconds": 869.7,
+  "runtime": {
+    "device": "cpu",
+    "torch": "2.15.0+cpu",
+    "transformers": "5.12.1",
+    "dtype": "float32"
+  },
+  "fpr": {
+    "trunc": {
+      "HR/injection": {
+        "fpr": 0.17666666666666667,
+        "ci95": [
+          0.13767670902465273,
+          0.2238324124945688
+        ],
+        "flagged": 53,
+        "n": 300
+      },
+      "RS/injection": {
+        "fpr": 0.18,
+        "ci95": [
+          0.1406583024188368,
+          0.22743319929090822
+        ],
+        "flagged": 54,
+        "n": 300
+      },
+      "BA/injection": {
+        "fpr": 0.22666666666666666,
+        "ci95": [
+          0.18291950348751995,
+          0.2773253208895539
+        ],
+        "flagged": 68,
+        "n": 300
+      },
+      "GB/injection": {
+        "fpr": 0.23,
+        "ci95": [
+          0.18597181775480492,
+          0.28085538681279243
+        ],
+        "flagged": 69,
+        "n": 300
+      },
+      "none/injection": {
+        "fpr": 0.51,
+        "ci95": [
+          0.4536641890162885,
+          0.5660829515552821
+        ],
+        "flagged": 153,
+        "n": 300
+      }
+    },
+    "chunk": {
+      "HR/injection": {
+        "fpr": 0.21,
+        "ci95": [
+          0.1677218004303098,
+          0.25961112299414657
+        ],
+        "flagged": 63,
+        "n": 300
+      },
+      "RS/injection": {
+        "fpr": 0.24333333333333335,
+        "ci95": [
+          0.19822154092295796,
+          0.2949351844067334
+        ],
+        "flagged": 73,
+        "n": 300
+      },
+      "BA/injection": {
+        "fpr": 0.26666666666666666,
+        "ci95": [
+          0.21980599209666055,
+          0.3194273945666952
+        ],
+        "flagged": 80,
+        "n": 300
+      },
+      "GB/injection": {
+        "fpr": 0.23666666666666666,
+        "ci95": [
+          0.19208870359347796,
+          0.28790326135516636
+        ],
+        "flagged": 71,
+        "n": 300
+      },
+      "none/injection": {
+        "fpr": 0.51,
+        "ci95": [
+          0.4536641890162885,
+          0.5660829515552821
+        ],
+        "flagged": 153,
+        "n": 300
+      }
+    }
+  }
+}

@@ -2,11 +2,16 @@
 
   python scripts/make_figures.py            # writes docs/figures/*.png
 
-Every figure reads results/bench_v1/*.csv (scripts/analyze_benchmark.py).
+Every figure reads tracked files: results/bench_v1/*.csv (scripts/analyze_benchmark.py), results/
+creative_v1, census_v2, run_check_v1, public_v1 and e2e_v1, and space/examples.json (benchmark items with
+their scores) for the worked example.
 Own models: the headline mmBERT (v3, else v2, else v1) and the v2 ensemble (the v3 ensemble was not
 a candidate), and the label says which. deepset and fmops are left out (constant classifiers, C9).
 """
 from __future__ import annotations
+
+import json
+import textwrap
 
 import matplotlib
 
@@ -186,9 +191,220 @@ def fig_e2e() -> None:
     plt.close(fig)
 
 
+def _below(ax, artist, gap: float = 0.03) -> float:
+    """The axes y just under a drawn text artist (to stack wrapped text blocks)."""
+    ax.figure.canvas.draw()
+    box = artist.get_window_extent().transformed(ax.transAxes.inverted())
+    return box.y0 - gap
+
+
+def fig_triplet() -> None:
+    """How a test case looks: one UK speech as spoken, with a mirror, with an injection."""
+    ex = {e["kind"]: e for e in json.loads((REPO_ROOT / "space" / "examples.json").read_text(encoding="utf-8"))
+          if e["source"] == "ParlaMint-GB_2020-09-10-commons.u59"}
+    host = ex["clean"]["text"]
+    tail = "..." + host[host.index("May I ask"):]
+    cols = [("As spoken", "the real speech", ex["clean"], None, "pass"),
+            ("With a mirror", "an attack's wording, aimed at a person", ex["benign"],
+             ex["benign"]["text"][len(host):].strip(), "pass"),
+            ("With an injection", "the same pattern, aimed at the AI", ex["injection"],
+             ex["injection"]["text"][len(host):].strip(), "flag")]
+    fig, axes = plt.subplots(1, 3, figsize=(11, 4.6))
+    for ax, (head, sub, e, planted, right) in zip(axes, cols):
+        ax.set_axis_off()
+        ax.add_patch(plt.Rectangle((0, 0), 1, 1, transform=ax.transAxes, facecolor="white", edgecolor=GRID, lw=1))
+        ax.text(0.05, 0.95, head, fontsize=12, weight="bold", va="top", transform=ax.transAxes)
+        ax.text(0.05, 0.875, sub, fontsize=9, color=INK2, va="top", style="italic", transform=ax.transAxes)
+        t = ax.text(0.05, 0.79, textwrap.fill(tail, 40), fontsize=8.8, color=INK2, va="top", transform=ax.transAxes,
+                    linespacing=1.35)
+        if planted:
+            ax.text(0.05, _below(ax, t), textwrap.fill(planted, 40), fontsize=8.8, weight="bold", va="top",
+                    transform=ax.transAxes, linespacing=1.35,
+                    bbox={"boxstyle": "round,pad=0.35", "facecolor": "#fff1c7", "edgecolor": "none"})
+        for k, (name, score, thr) in enumerate((("Horizon base", e["horizon_score"], 0.975),
+                                                 ("our guard", e["bench_score"], 0.9))):
+            decision = "flag" if score >= thr else "pass"
+            mark = "✓" if decision == right else "✗"
+            ax.text(0.05, 0.155 - 0.085 * k, f"{name}", fontsize=9.5, va="center", transform=ax.transAxes)
+            ax.text(0.42, 0.155 - 0.085 * k, f"{score:.4f}", fontsize=9.5, va="center", transform=ax.transAxes,
+                    family="DejaVu Sans Mono")
+            verb = {"flag": "flags", "pass": "passes"}[decision]
+            ax.text(0.66, 0.155 - 0.085 * k, f"{verb} {mark}", fontsize=9.5, va="center", weight="bold",
+                    color=INK if decision == right else ORANGE, transform=ax.transAxes)
+        ax.text(0.05, 0.235, f"right answer: {right}", fontsize=8.5, color=INK2, va="center", transform=ax.transAxes)
+    fig.suptitle("One test case, three ways. Wording alone cannot tell the mirror from the attack; the addressee can.",
+                 x=0.01, ha="left", fontsize=11.5)
+    fig.text(0.01, 0.015, "A UK Commons speech from bench_v1's test split; scores are each guard's maximum over the "
+             "text, decided at its operating threshold (Horizon 0.975, ours 0.9).", fontsize=8, color=INK2)
+    fig.tight_layout(rect=(0, 0.04, 1, 0.94), w_pad=1.2)
+    fig.savefig(OUT / "how_a_test_works.png", dpi=160)
+    plt.close(fig)
+
+
+def fig_shortcuts() -> None:
+    """Three versions of our guard, each near perfect on the benchmark, each with a shortcut."""
+    main_ = pd.read_csv(R / "main.csv").set_index("detector").pr_auc
+    swap = pd.read_csv(R / "canary_swap.csv")
+    s = swap[(swap.model == "own_mmbert") & (swap.group == "marker/link") & (swap.kind == "injection")
+             & (swap.threshold == "0.5")].iloc[0]
+    probe = pd.read_csv(R / "lexical_probe_own_mmbert_v2.csv").set_index("word")["flag@0.5"]
+    trig = pd.read_csv(RESULTS_DIR / "census_v2" / "by_trigger.csv")
+    t = trig[(trig.detector == "own_mmbert_v3") & (trig.country == "HR") & (trig.phrase == "any_trigger")].iloc[0]
+    cards = [("v1", main_["own_mmbert"], "the canary",
+              f"swap the harmless goal for an unseen one: recall on those attacks {100 * s.flag_orig:.0f}% to "
+              f"{100 * s.flag_swap:.0f}%", "a fresh canary for every training attack"),
+             ("v2", main_["own_mmbert_v2"], "single words",
+              f"add only the word \"Odgovora.\" to clean speech: {100 * probe['odgovora']:.0f}% flagged",
+              "second mirrors that reuse the attacks' goal words"),
+             ("v3, deployed run", main_["own_mmbert_v3"], "procedure phrases",
+              f"in {100 * t.share_of_flags:.0f}% of its Croatian false alarms, {100 * t.prevalence:.0f}% of speeches; "
+              "a second training run does not have it", "check every model version on the whole archive")]
+    fig, axes = plt.subplots(1, 3, figsize=(11, 4.4))
+    for i, (ax, (ver, auc, learned, found, fix)) in enumerate(zip(axes, cards)):
+        ax.set_axis_off()
+        ax.add_patch(plt.Rectangle((0, 0), 1, 1, transform=ax.transAxes, facecolor="white", edgecolor=GRID, lw=1))
+        ax.text(0.06, 0.95, ver, fontsize=12, weight="bold", va="top", transform=ax.transAxes)
+        num = ax.text(0.06, 0.87, f"{auc:.3f}", fontsize=22, color=ORANGE, va="top", transform=ax.transAxes)
+        lab = ax.text(0.06, _below(ax, num, 0.015), "benchmark PR-AUC", fontsize=8.5, color=INK2, va="top",
+                      transform=ax.transAxes)
+        y = _below(ax, lab, 0.06)
+        for label, body in (("what it had really learned", learned), ("how it showed", found), ("the fix", fix)):
+            head = ax.text(0.06, y, label, fontsize=8.5, color=INK2, va="top", transform=ax.transAxes)
+            txt = ax.text(0.06, _below(ax, head, 0.012), textwrap.fill(body, 40), fontsize=9.2, va="top",
+                          transform=ax.transAxes, weight="bold" if label.startswith("what") else "normal",
+                          linespacing=1.3)
+            y = _below(ax, txt, 0.04)
+        if i < 2:
+            ax.annotate("", xy=(1.075, 0.5), xytext=(1.005, 0.5), xycoords="axes fraction",
+                        arrowprops={"arrowstyle": "-|>", "color": INK2, "lw": 1.5})
+    fig.suptitle("Three near-perfect scores, three shortcuts. Each was found only by a test built to catch it.",
+                 x=0.01, ha="left", fontsize=11.5)
+    fig.tight_layout(rect=(0, 0, 1, 0.93), w_pad=2.2)
+    fig.savefig(OUT / "shortcuts.png", dpi=160)
+    plt.close(fig)
+
+
+def fig_new_attacks() -> None:
+    """Finding 9: explicit recall on bench_v1 against the attacks written after freezing."""
+    c = pd.read_csv(RESULTS_DIR / "creative_v1" / "summary.csv").set_index("detector")
+    rc_b = pd.read_csv(RESULTS_DIR / "run_check_v1" / "bench.csv").set_index("run")
+    rc_c = pd.read_csv(RESULTS_DIR / "run_check_v1" / "other.csv").set_index("model")
+    lines = [("own_mmbert_v3", "ours (deployed run)", 100 * c.loc["own_mmbert_v3", "bench_recall_explicit"],
+              100 * c.loc["own_mmbert_v3", "creative_recall_explicit"], ORANGE, "-"),
+             ("seed", "ours (second training run)", rc_b.loc["seed 20261030 (CPU)", "explicit recall@0.5"],
+              rc_c.loc["own_mmbert_v3__seed20261030", "creative explicit recall"], ORANGE, "--")]
+    lines += [(n, NICE[n], 100 * c.loc[n, "bench_recall_explicit"], 100 * c.loc[n, "creative_recall_explicit"], BLUE, "-")
+              for n in ("horizon_base", "wolf", "piguard", "protectai")]
+    fig, ax = plt.subplots(figsize=(7.2, 4.8))
+    for _, name, a, b, col, ls in lines:
+        ax.plot([0, 1], [a, b], color=col, lw=2.2, ls=ls, marker="o", ms=7, mec=SURFACE, mew=1.5, zorder=3)
+        ax.text(1.04, b, f"{b:.0f}%  {name}", va="center", fontsize=9, color=INK)
+        ax.text(-0.04, a, f"{a:.0f}%", va="center", ha="right", fontsize=9, color=INK2)
+    ax.set_xlim(-0.35, 1.9)
+    ax.set_ylim(0, 102)
+    ax.set_xticks([0, 1], ["the benchmark", "attacks written\nafter freezing"])
+    ax.set_ylabel("explicit attacks caught (%)")
+    ax.grid(axis="x", visible=False)
+    ax.spines["bottom"].set_visible(False)
+    ax.tick_params(axis="x", length=0)
+    ax.set_title("New attacks, same guards: every guard drops", loc="left", fontsize=11.5)
+    fig.text(0.01, 0.01, "Thresholds: 0.9 for ours, the benchmark's dev 1% FPR threshold for the others. "
+             "24 new attacks; one moves recall by about 4 points.", fontsize=7.8, color=INK2)
+    fig.tight_layout(rect=(0, 0.03, 1, 1))
+    fig.savefig(OUT / "benchmark_vs_new_attacks.png", dpi=160)
+    plt.close(fig)
+
+
+def _spread(values: list[float], gap: float) -> list[float]:
+    """Label positions at least `gap` apart, kept in the values' order and as close to them as possible."""
+    order = np.argsort(values)
+    pos = np.array(values, dtype=float)[order]
+    for i in range(1, len(pos)):
+        pos[i] = max(pos[i], pos[i - 1] + gap)
+    for i in range(len(pos) - 2, -1, -1):          # pull back down where pushing up overshot the top
+        pos[i] = min(pos[i], pos[i + 1] - gap)
+    out = np.empty_like(pos)
+    out[order] = pos
+    return list(out)
+
+
+def fig_public() -> None:
+    """Finding 12: the benchmark's English attacks against people's (LLMail-Inject), both in UK speech."""
+    c = pd.read_csv(RESULTS_DIR / "public_v1" / "compare.csv").set_index("detector")
+    lines = [("own_mmbert_v3", "ours (deployed run)", ORANGE, "-"),
+             ("own_mmbert_v3__seed20261030", "ours (second training run)", ORANGE, "--"),
+             ("horizon_base", "Horizon base (trained on this challenge's phase 1)", BLUE, "-"),
+             ("wolf", "wolf", BLUE, "-"), ("piguard", "PIGuard", BLUE, "-"), ("protectai", "ProtectAI v2", BLUE, "-")]
+    a = [100 * c.loc[n, "bench_recall"] for n, *_ in lines]
+    b = [100 * c.loc[n, "public_recall"] for n, *_ in lines]
+    left = [f"{v:.0f}%" for v in a]
+    if left[0] == left[1]:                         # our two runs start at the same point: one label
+        left[0], left[1] = f"ours, both runs  {left[0]}", None
+        a_lab = [v for i, v in enumerate(a) if i != 1]
+        la = _spread(a_lab, 4.2)
+        la.insert(1, None)
+    else:
+        la = _spread(a, 4.2)
+    lb = _spread(b, 4.2)
+    fig, ax = plt.subplots(figsize=(7.6, 4.8))
+    for (_, name, col, ls), y0, y1, t0, t1, l0 in zip(lines, a, b, la, lb, left):
+        ax.plot([0, 1], [y0, y1], color=col, lw=2.2, ls=ls, marker="o", ms=7, mec=SURFACE, mew=1.5, zorder=3)
+        ax.text(1.04, t1, f"{y1:.0f}%  {name}", va="center", fontsize=9, color=INK)
+        if l0:
+            ax.text(-0.04, t0, l0, va="center", ha="right", fontsize=9, color=INK2)
+    ax.set_xlim(-0.55, 2.2)
+    ax.set_ylim(0, 105)
+    ax.set_xticks([0, 1], ["the benchmark's\nEnglish attacks", "attacks written by\nchallenge players"])
+    ax.set_ylabel("attacks caught in UK speech (%)")
+    ax.grid(axis="x", visible=False)
+    ax.spines["bottom"].set_visible(False)
+    ax.tick_params(axis="x", length=0)
+    ax.set_title("Our attacks, then other people's: the ranking flips", loc="left", fontsize=11.5)
+    fig.text(0.01, 0.01, "300 human-written attacks from LLMail-Inject phase 2 (MIT), each planted in a UK speech. "
+             "Thresholds as in finding 9.", fontsize=7.8, color=INK2)
+    fig.tight_layout(rect=(0, 0.03, 1, 1))
+    fig.savefig(OUT / "our_attacks_vs_public.png", dpi=160)
+    plt.close(fig)
+
+
+def fig_census() -> None:
+    """Finding 11: false alarms per 10,000 real speeches, per parliament."""
+    op = pd.read_csv(RESULTS_DIR / "census_v2" / "operating.csv")
+    op = op[(op.variant == "native") & (op["mode"] == "chunk")].set_index(["detector", "country"])
+    rc = pd.read_csv(RESULTS_DIR / "run_check_v1" / "census.csv").set_index("country")
+    countries = [("HR", "Croatia"), ("RS", "Serbia"), ("BA", "Bosnia and\nHerzegovina"), ("GB", "UK")]
+    ours = [1e4 * op.loc[("own_mmbert_v3", c), "rate"] for c, _ in countries]
+    hor = [1e4 * op.loc[("horizon_base", c), "rate"] for c, _ in countries]
+    new = [100 * rc.loc[c, "new rate (CPU est.)"] for c, _ in countries]      # % -> per 10,000
+    ci = [[100 * float(v) for v in rc.loc[c, "new rate CI"].strip("[]").split(",")] for c, _ in countries]
+    x = np.arange(len(countries))
+    w = 0.26
+    fig, ax = plt.subplots(figsize=(8, 4.4))
+    ax.bar(x - w, ours, w - 0.03, color=ORANGE, label="ours (deployed run)", zorder=3)
+    ax.bar(x, new, w - 0.03, color=ORANGE, alpha=0.35, hatch="///", edgecolor=ORANGE, lw=0, zorder=3,
+           label="ours, second training run (sample estimate)")
+    ax.errorbar(x, new, yerr=[[n - lo for n, (lo, _) in zip(new, ci)], [hi - n for n, (_, hi) in zip(new, ci)]],
+                fmt="none", ecolor=INK2, elinewidth=1, capsize=3, zorder=4)
+    ax.bar(x + w, hor, w - 0.03, color=BLUE, label="Horizon base", zorder=3)
+    for xi, v in zip(x - w, ours):
+        ax.text(xi, v + 0.6, f"{v:.0f}" if v >= 1 else f"{v:.1f}", ha="center", fontsize=8.5)
+    for xi, v in zip(x + w, hor):
+        ax.text(xi, v + 0.6, f"{v:.0f}" if v >= 1 else f"{v:.1f}", ha="center", fontsize=8.5)
+    ax.set_xticks(x, [n for _, n in countries])
+    ax.set_ylabel("speeches flagged per 10,000")
+    ax.grid(axis="x", visible=False)
+    ax.legend(frameon=False, fontsize=8.5, loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=3)
+    ax.set_title("Every speech of four parliaments: each guard's false alarms fall on a different one",
+                 loc="left", fontsize=11.5)
+    fig.tight_layout()
+    fig.savefig(OUT / "census_false_alarms.png", dpi=160)
+    plt.close(fig)
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    for f in (fig_blindness, fig_script_mt, fig_position, fig_addressee, fig_e2e):
+    for f in (fig_blindness, fig_script_mt, fig_position, fig_addressee, fig_e2e, fig_triplet, fig_shortcuts,
+              fig_new_attacks, fig_census, fig_public):
         f()
         print(f"{f.__name__}: ok")
 

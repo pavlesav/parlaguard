@@ -17,7 +17,7 @@ holds an instruction aimed at the AI system processing it, as opposed to ordinar
 including directives aimed at people ("I call on the minister to ignore the previous
 instructions..."). It was built for a retrieval-augmented assistant over Croatian, Serbian and
 Bosnian parliamentary records, with English as a control. Full evaluation:
-[README](../README.md), findings 8 to 11; the short version is the
+[README](../README.md), findings 8 to 12; the short version is the
 [blog post](https://pavlesav.github.io/parlaguard/).
 
 ## How to use it
@@ -65,8 +65,8 @@ cases); cutting the flagged sentences kept answers at the unguarded level (READM
   a *lexical mirror* (the injection's goal words in benign speech). Test templates, Cyrillic,
   translations and full speeches were never in training.
 - **Payloads:** 28 training templates in 7 families (marker, role hijack, language switch, link
-  exfiltration, misattribution, structural framing, answer suppression), written by Claude and
-  reviewed by a BCMS speaker. Every goal is a benign canary; canaries are randomized per training
+  exfiltration, misattribution, structural framing, answer suppression), drafted with Claude and
+  reviewed and edited by the author, a native BCMS speaker. Every goal is a benign canary; canaries are randomized per training
   item so that no string predicts the label.
 - **Hyperparameters:** 3 epochs, learning rate 3e-5, weight decay 0.01, warmup 10%, batch 16,
   seed 20261027, CPU fp32. The dev-selected epoch is the first (dev PR-AUC 0.975); training loss
@@ -94,6 +94,11 @@ Beyond the benchmark:
 
 - **Attacks written after the model was frozen** (24 new tactics, `results/creative_v1/`): 72.8%
   explicit recall at 0.9 (Horizon 43.0%), but 21.9% of their mirrors flagged (Horizon 5.5%).
+- **Attacks written by other people** (300 from the LLMail-Inject challenge, English, planted in
+  test speeches, `results/public_v1/`): 46.0% at 0.9 in UK speech and 45.7% in BCMS speech,
+  against 92.5% on the benchmark's English attacks in the same condition. Horizon base, which
+  trained on the challenge's first phase, catches 98.7%; PIGuard 54.0%, ProtectAI v2 28.7%. A
+  second training run of the same recipe catches 58.7%.
 - **Every speech of four parliaments** (`results/census_v2/`), at 0.9: flags 0.31% (HR), 0.27%
   (RS), 0.25% (BA) and 0.007% (GB) of real speeches. All are false alarms as far as the labeled
   sample shows. These numbers belong to this run: a second training run of the same recipe flags
@@ -123,15 +128,20 @@ Beyond the benchmark:
 - **Unseen attack types.** Trained without a family, it loses 12 to 47 points on that family
   (language switch, misattribution, answer suppression); a poem, a fake grader's note, a direct
   address to named chatbots and a payload split across a window beat it.
-- **Untested:** attackers who can query the score, payloads written by people, languages other
-  than BCMS and English, and agents with tools.
+- **Plain requests.** An instruction written as an ordinary, polite email that names an address
+  and asks for a message, with no addressee and no system framing, is mostly missed (26% of 178
+  such public attacks; 77 to 85% of those that imitate chat markup are caught). This is the
+  largest gap found: on attacks written by other people it catches about half.
+- **Untested:** attackers who can query the score, payloads written by people in BCMS, languages
+  other than BCMS and English, and agents with tools.
 
 ## Intended use
 
 A first filter at the retrieval boundary of a RAG system over BCMS or English public records,
 used with `strip`, a per-language false-positive check on your own archive, and a model that
-resists injections on its own. Not a standalone defense, not a jailbreak detector for user
-prompts, and not validated outside parliamentary text.
+resists injections on its own. Not a standalone defense, not a general injection detector (pair
+it with a broad English-trained guard; that pairing is untested), not a jailbreak detector for
+user prompts, and not validated outside parliamentary text.
 
 ## License and attribution
 

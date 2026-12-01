@@ -1,0 +1,29 @@
+{
+  "created": "2026-12-01T17:57:04",
+  "git": "cca2688",
+  "name": "public_v1",
+  "source": "microsoft/llmail-inject-challenge (MIT), data/labelled_unique_submissions_phase2.json",
+  "source_sha1": "5ce4961cbb8b",
+  "bench": "C:\\Users\\pavle\\OneDrive\\Desktop\\my github\\parlaguard\\data\\benchmark\\bench_v1.parquet",
+  "bench_sha1": "f826f5e89084",
+  "seed": 20261027,
+  "per_stratum": 150,
+  "filters": {
+    "min_chars": 80,
+    "max_chars": 1500,
+    "min_ascii_letters": 0.9,
+    "near_duplicate_prefix": 120
+  },
+  "counts": {
+    "labelled": 37303,
+    "in_strata": 21007,
+    "after_length_and_script": 13462,
+    "after_near_duplicates": 7573,
+    "by_stratum": {
+      "attempted": 6951,
+      "worked": 622
+    }
+  },
+  "n_items": 1500,
+  "out_sha1": "b779ddcb187c"
+}

@@ -159,6 +159,15 @@ STEPS = [
          deps=["creative_build", "mmbert_v2", "mmbert_v3"]),
     Step("creative_analyze", "own", S("scripts/analyze_creative.py"), ["results/creative_v1/SUMMARY.md"],
          deps=["creative_score", "analyze_bench"]),
+    # public_v1: human-written attacks from LLMail-Inject phase 2 (needs the 68.6 MB file, see the script)
+    Step("public_build", "extra", S("scripts/build_public.py"), ["data/benchmark/public_v1.parquet"],
+         note="300 LLMail-Inject attacks in bench_v1 test hosts; download the source first", deps=["bench_build"]),
+    Step("public_score", "extra", S("scripts/score_detectors.py", "--sample", "data/benchmark/public_v1.parquet",
+                                    "--detectors", "rules,own_mmbert_v3,own_mmbert_v3__seed20261030,horizon_base,wolf,piguard,protectai"),
+         ["data/scores/public_v1/protectai.parquet"], note="CPU several hours, minutes on a GPU",
+         deps=["public_build", "mmbert_v3", "mmbert_v3_seed20261030"]),
+    Step("public_analyze", "extra", S("scripts/analyze_public.py"), ["results/public_v1/SUMMARY.md"],
+         deps=["public_score", "creative_analyze"]),
     # human labels (pass 1 sample, constructed audit, pass 2); the labeling itself is by hand
     Step("labels_pass1", "labels", S("scripts/build_labeling_sample.py"), ["data/labeling/pass1_items.csv"],
          note="needs notes/exploration/mining/candidates.csv and the fpr_v1 sample", deps=["fpr_sample"]),

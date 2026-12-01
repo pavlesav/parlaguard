@@ -18,6 +18,7 @@ dependency order, use `reproduce.py --list`, then `reproduce.py --run <group>`.
 |---|---|
 | `build_benchmark.py` | **bench_v1**: 32,321 minimal triplets (clean, injection, mirror) from ParlaMint |
 | `build_creative.py` | **creative_v1**: 24 new tactics planted in bench_v1 test hosts |
+| `build_public.py` | **public_v1**: 300 human-written attacks from LLMail-Inject phase 2, planted in bench_v1 test hosts and kept standalone |
 | `build_e1_claude.py` | E1: a second, register-preserving translation by Claude |
 | `build_fpr_sample.py` | Clean-only sample for the false-positive study |
 | `build_train_v2.py`, `build_train_v3.py` | Training data with randomized canaries (v2) and lexical mirrors (v3) |
@@ -39,6 +40,7 @@ dependency order, use `reproduce.py --list`, then `reproduce.py --run <group>`.
 |---|---|
 | `analyze_benchmark.py` | The main tables: recall, FPR, E1 to E4, thresholds |
 | `analyze_creative.py` | The creative set against the pre-registered predictions |
+| `analyze_public.py` | The public attacks against the pre-registered predictions |
 | `analyze_fpr.py` | False alarms on clean speech by country, script and register |
 | `canary_swap.py`, `lexical_probe.py`, `v3_checks.py` | Did our models learn the attack or a shortcut? |
 | `seed_report.py`, `calibration.py` | Run-to-run spread; calibration error |
