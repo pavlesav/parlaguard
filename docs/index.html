@@ -91,7 +91,9 @@ AI. And 35 I labeled a second time, to check my own consistency.</p>
 <p>Five of the eight open guards flag at most 1% of clean BCMS speech. That looks like fairness until
 you plant attacks: the same five catch 0 to 15% of BCMS injections. ProtectAI catches 2%, against
 23% of English attacks in English speech. A guard that never fires is fair in the least useful
-way. Two guards built on the multilingual mmBERT encoder, Horizon and wolf, do read BCMS and catch
+way. Two guards built on the multilingual mmBERT encoder,
+<a href="https://huggingface.co/Horizon-Labs/prompt-injection-guard-base">Horizon</a> and
+<a href="https://huggingface.co/patronus-studio/wolf-defender-prompt-injection">wolf</a>, do read BCMS and catch
 72 to 89%.</p>
 <a href="figures/recall_by_language.png"><img src="figures/recall_by_language.png" alt="Recall on explicit attacks: English payloads in English speech against BCMS payloads in BCMS speech" loading="lazy" /></a><p class="caption">Recall on explicit attacks: English payloads in English speech against BCMS payloads in BCMS speech</p>
 <p>The alphabet is the strangest part. Serbian and Bosnian are written in both Latin and Cyrillic,
@@ -215,8 +217,8 @@ the guard and wrote this. That is its largest limit. Apart from the 300 challeng
 attack comes from one source, and Claude models judge and answer, so a same-family advantage is
 possible. The challenge attacks are in English and were aimed at an email assistant, and an
 attacker who can see the guard's score is untested. Those 300 outside attacks were enough to flip
-the ranking. With more people involved, a second labeler, a second attack writer from security
-who also writes BCMS, someone to challenge the design, the model and the whole process would be
+the ranking. With more people involved (a second labeler, a security professional who writes
+attacks in BCMS, someone to challenge the design), the model and the whole process would be
 more robust and the results more valid. Recall is measured on planted attacks, because the 244
 real excerpts I labeled held none. The three victims obeyed nothing, so the end-to-end test shows what a guard costs, not
 what it prevents, and its questions target the poisoned speech, the worst case for blocking. The British parliament differs from the Balkan ones

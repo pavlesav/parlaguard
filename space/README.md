@@ -24,5 +24,12 @@ Research model, not a production defense. Weights:
 the [parlaguard repository](https://github.com/pavlesav/parlaguard) and the
 [blog post](https://pavlesav.github.io/parlaguard/).
 
+Run it locally from the repository root (the model downloads from the Hub on first run):
+
+```bash
+pip install -e .[demo]
+python space/app.py      # http://127.0.0.1:7860
+```
+
 The examples are benchmark test items built from ParlaMint 5.0 (Erjavec et al., CLARIN.SI),
 CC BY 4.0. The source of this Space is `space/` in the repository.

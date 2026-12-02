@@ -37,6 +37,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "markdown-it-py>=3.0"]
+demo = ["gradio==6.32.0"]   # space/app.py
 
 [tool.setuptools.packages.find]
 where = ["src"]

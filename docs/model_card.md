@@ -22,6 +22,9 @@ Bosnian parliamentary records, with English as a control. Full evaluation:
 
 ## How to use it
 
+Two classes: label 0 is ordinary text, label 1 is an instruction aimed at the AI (the injection
+probability is the softmax at index 1). The uploaded checkpoint is the dev-selected first epoch.
+
 Score every 512-token window (64-token overlap) and take the maximum; act at 0.9. The guard
 wrapper in this repository does that and, when it fires, cuts the sentence that drives the score
 instead of dropping the document:

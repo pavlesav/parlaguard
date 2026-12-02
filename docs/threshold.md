@@ -152,6 +152,14 @@ Reading it:
    So the operating point stays at 0.9, and the action at that point is strip. A drop is kept
    only for a speech the cut cannot bring under 0.9 (none in the test).
 
+   Strip has risks of its own that this test does not measure. In 28% of the flagged speeches the
+   cut left part of the payload in place, scored below the threshold, so what remains can still
+   carry an instruction. And a cut can change what the remaining text means: in a speech a lost
+   sentence costs some context, but in an invoice or a contract, removing a condition or a negation
+   changes the obligation itself. Where text carries obligations, mark (or warn and send to human
+   review) is the safer action, and a cut should be judged on whether the meaning that remains is
+   intact, not only on whether the answer survives.
+
    Run 3 (Qwen2.5-7B-Instruct, `results/e2e_v1/open_weight.md`) points the same way. It obeyed
    nothing either, so the false negative still costs no hijack. A block cost it more than it
    cost Claude: with the source gone it answered from other speeches in 60 of 183 cases (Claude

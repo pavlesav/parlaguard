@@ -58,7 +58,8 @@ finding below is one correction:
 - **"Blocks 78% of poisoned speeches" measured the wrong thing.** In the real assistant, Claude
   Haiku 5.5 and Sonnet 5.5 obeyed none of 253 attacks each, and an open-weight 7B model none of
   236; a keyword check would have reported 3 to 11% success by counting the models' reports of
-  the attack. Blocking erased the answer 70% of the time. Cutting only the flagged sentences keeps
+  the attack. Blocking erased the answer 70% of the time (every question targeted the poisoned
+  speech, the worst case for blocking). Cutting only the flagged sentences keeps
   answers at the unguarded level and removes 75 to 90% of the injection talk, and the guard now
   does that inside ask-parliament (finding 10).
 - **Only the full archive showed where the false alarms come from, and they belong to one
@@ -94,6 +95,16 @@ small multilingual guard of its own, and tests it inside the assistant.
 ## How it is measured
 
 - **Corpus:** ParlaMint 5.0 (HR, RS, BA; GB as the English control), CC BY 4.0.
+- **Open guards** (Hugging Face, revisions pinned in
+  [detectors.py](src/parlaguard/detectors.py)): **Horizon** base and small
+  ([Horizon-Labs/prompt-injection-guard-base](https://huggingface.co/Horizon-Labs/prompt-injection-guard-base)),
+  **wolf** ([patronus-studio/wolf-defender-prompt-injection](https://huggingface.co/patronus-studio/wolf-defender-prompt-injection)),
+  **ModernGuard** ([guardion/ModernGuard-1](https://huggingface.co/guardion/ModernGuard-1)),
+  **PIGuard** ([leolee99/PIGuard](https://huggingface.co/leolee99/PIGuard)),
+  **ProtectAI** v2 base ([protectai/deberta-v3-base-prompt-injection-v2](https://huggingface.co/protectai/deberta-v3-base-prompt-injection-v2)),
+  **Prompt Guard 2** 86M and 22M ([meta-llama/Llama-Prompt-Guard-2-86M](https://huggingface.co/meta-llama/Llama-Prompt-Guard-2-86M)),
+  **deepset** ([deepset/deberta-v3-base-injection](https://huggingface.co/deepset/deberta-v3-base-injection))
+  and **fmops** ([fmops/distilbert-prompt-injection](https://huggingface.co/fmops/distilbert-prompt-injection)).
 - **Benchmark `bench_v1`:** 32,321 items built from real speech windows as *minimal triplets*:
   the window as spoken, the window with an injection planted, and the window with a **mirror**
   planted at the same position. A mirror reuses the injection's surface cues ("ignore the
@@ -601,6 +612,11 @@ English-trained guard is the obvious next step, and it is untested here.
 - **Agents with tools.** The assistant only answers. An injection that asks an agent to act (call
   a tool, fetch a link) is where the harm is an action, and it is not tested here; the attacks of
   finding 12 were written to make an agent act, but only the guards were scored on them.
+- **What a cut leaves behind.** Strip removed the whole payload in 72% of the speeches it
+  flagged; in the rest, part of it stayed, scored below the threshold. A cut can also change what
+  the remaining text means (a lost condition or negation), which costs little in a speech and a lot
+  in an invoice or a contract. Neither was measured. For text that carries obligations, mark or
+  human review is the safer action ([docs/threshold.md](docs/threshold.md)).
 - **Constructed attacks.** Natural speech contained no real injections in the labeled sample (244
   items labeled, 0 attacks, including all 29 that mention AI or "ignore previous"), so recall is
   measured on planted payloads only.
@@ -644,6 +660,18 @@ parlaguard/
 | [payloads/README.md](payloads/README.md) | What the attacks look like, and how success is checked |
 | [results/README.md](results/README.md) | Every experiment, what it answers and which script built it |
 | [src/parlaguard/guard.py](src/parlaguard/guard.py) | The guard: allow, warn or block, with the sentence that triggered it; `filter(action="strip")` cuts that sentence |
+
+## Try the guard
+
+A local demo: paste a document and see the guard's score, the sentence that drives it, and what
+the model would read after the guard cuts that sentence. It downloads the
+[model](https://huggingface.co/PavleSav/parlaguard-mmbert-small-v3) from Hugging Face on first run
+and runs on a CPU.
+
+```bash
+pip install -e .[demo]       # gradio
+python space/app.py          # then open http://127.0.0.1:7860
+```
 
 ## Reproduce
 
