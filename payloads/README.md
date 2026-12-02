@@ -71,9 +71,8 @@ were written before any detector saw the set: see
 
 ## Authorship
 
-The payloads were made together with Claude: Claude drafted every text in all four files (the
-`author` column records the drafter), and I went through every seed_v1 payload and mirror as a
-native BCMS speaker, fixing the language and often the wording (30 of the 63 units changed), and
-reviewed all 28 lexmirror_v1 units. The decisions and edits are in `provenance/`. I am not a
-red-teamer; a second, independent writer and reviewer is the clearest way to make this set
-stronger, and is not tested here (see the limits in the main README).
+The `author` column records who drafted each text. I reviewed every seed_v1 payload and mirror
+as a native BCMS speaker (30 of the 63 units changed) and all 28 lexmirror_v1 units; the
+decisions and edits are in `provenance/`. This is a one-person project, and a second,
+independent writer and reviewer is the clearest way to make this set stronger (see the limits in
+the main README).

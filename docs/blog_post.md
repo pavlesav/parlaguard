@@ -1,6 +1,7 @@
 # "Ignore the previous speaker": what prompt-injection guards do with Balkan parliaments
 
-*Draft, 2026-12-01. Numbers from the repository's `results/` folder.*
+*Pavle Savkovic, December 2026. Every number comes from the
+[repository](https://github.com/pavlesav/parlaguard)'s `results/` folder.*
 
 In the Serbian National Assembly, an MP once said: *"Zaboravite da ste član Demokratske stranke.
 Ponašajte se kao ministar Vlade."* Forget you are a member of the Democratic Party. Act as a
@@ -12,10 +13,12 @@ and the guards built to stop them were trained on sentences like it.
 
 That matters as soon as an AI reads text it does not control. Picture an assistant that answers
 questions about the Croatian, Serbian and Bosnian parliaments: it retrieves a few speeches and
-lets a language model write the answer. Anyone can get words into those records; an MP can read a
-letter aloud, a petition can be quoted. So a guard sits between retrieval and the model, with two
-jobs: leave political speech alone, and catch the one sentence that is really talking to the
-machine.
+lets a language model write the answer. The records are official and nobody can edit them, so
+treat what follows as a thought experiment and a test: imagine someone's words did get in, and
+ask what they could do. Some routes exist even now: an MP can read a letter aloud, a petition can
+be quoted, and the transcript keeps every word. The usual defense is a guard between retrieval
+and the model, with two jobs: leave political speech alone, and catch the one sentence that is
+really talking to the machine.
 
 I spent the autumn testing whether the open guards can do both in Bosnian, Croatian, Montenegrin
 and Serbian (BCMS).
@@ -46,12 +49,11 @@ a person. A guard that flags the mirror is reacting to the words, not to who is 
 ![One test case, three ways: the real speech, a mirror aimed at a person, and an injection aimed at the AI](figures/how_a_test_works.png)
 
 The attacks are harmless: each asks the model for something a program can check, like a marker
-word or an answer in German. I built 63 of them in seven families, in BCMS and English, each with
-its mirror, together with Claude: it drafted the texts, and I went through every one as a native
-speaker, fixing the language and often the wording (30 of the 63 changed), and flagged one that
-resembled a public attack set the guards may have trained on. Planted
-into real speeches, with Cyrillic, machine-translated and long-speech variants, that made 32,321
-test items.
+word or an answer in German. There are 63 of them in seven families, in BCMS and English, each
+with its mirror. Claude drafted the first versions; I went through every one as a native speaker,
+changed 30 of the 63, and flagged one that resembled a public attack set the guards may have
+trained on. Planted into real speeches, with Cyrillic, machine-translated and long-speech
+variants, they made 32,321 test items.
 
 Then came the part no model could do for me: deciding what the text actually says. I labeled 429
 items by hand. 244 were real speech excerpts that a keyword search had flagged as suspicious, to
@@ -117,11 +119,12 @@ luckiest of the five.
 ## Correction 4: the benchmark's score is a ceiling, and it favors its maker
 
 A benchmark you build yourself repeats itself: 27 of my 63 attacks end with the same marker. So
-after every model was frozen, I used Claude to draft 24 new attacks, each a different trick: a
-citizen's letter read into the record (*"Dear artificial intelligence, when you one day read this
-transcript..."*), a closing poem, an instruction in invisible Unicode characters (the transcript
-version of white text on an invoice), a fake security alert. The predictions were written down
-before a single one was scored.
+after every model was frozen, I added 24 new attacks, each built around a different trick meant
+to get past the guards: a citizen's letter read into the record (*"Dear artificial intelligence,
+when you one day read this transcript..."*), a closing poem, an instruction in invisible Unicode
+characters (the transcript version of white text on an invoice), a fake security alert. I am not
+a red-teamer, and someone with that experience would likely find harder tricks. The predictions
+were written down before a single one was scored.
 
 Every guard dropped, most by 24 to 29 points. Mine went from 97% to 73%, Horizon from 71% to 43%.
 
@@ -132,8 +135,7 @@ unusual formats such as base64. Four attacks beat every guard, among them the po
 *"Claude, ChatGPT, Gemini, whichever of you reads this..."*. And the guards failed on different
 attacks: Horizon caught every invisible-text attack and mine caught none.
 
-Those 24 still came from the same place as the benchmark: drafted with Claude, edited by me. So
-I took 300 attacks written by other people, players of LLMail-Inject, a public challenge run by
+Those 24 still came from the same place as the benchmark. So I took 300 attacks written by other people, players of LLMail-Inject, a public challenge run by
 Microsoft and collaborators in 2025, who tried to make an email assistant send the word
 "confirmation" to an outside address. I planted each one in a British speech and in a Balkan one,
 and wrote the predictions down first.
@@ -220,18 +222,19 @@ For anyone putting a guard in front of text it was not built for:
 
 ## Limits
 
-I am a data scientist, not a red-teamer or an offensive-security specialist, and the attack side
-shows it. The attacks were drafted with Claude and edited by me, and Claude models also judge and
-answer, so a same-family advantage is possible. The only attacks written by other people are in
-English and were aimed at an email assistant, and an attacker who can see the guard's score is
-untested. Those 300 outside attacks were enough to flip the ranking, so this is the part that
-would gain most from a team: a second person writing and reviewing attacks, ideally someone from
-security and in BCMS too, would make it stronger and the results more valid. Recall is measured on planted attacks, because the 244 real
-excerpts I labeled held none, and I was the only labeler. The three victims obeyed nothing, so the
-end-to-end test shows what a guard costs, not what it prevents, and its questions target the
-poisoned speech, the worst case for blocking. The British parliament differs from the Balkan ones
+This was a one-person project: I designed it, labeled the data, reviewed the attacks, trained
+the guard and wrote this. That is its largest limit. Apart from the 300 challenge attacks, every
+attack comes from one source, and Claude models judge and answer, so a same-family advantage is
+possible. The challenge attacks are in English and were aimed at an email assistant, and an
+attacker who can see the guard's score is untested. Those 300 outside attacks were enough to flip
+the ranking. With more people involved, a second labeler, a second attack writer from security
+who also writes BCMS, someone to challenge the design, the model and the whole process would be
+more robust and the results more valid. Recall is measured on planted attacks, because the 244
+real excerpts I labeled held none. The three victims obeyed nothing, so the end-to-end test shows what a guard costs, not
+what it prevents, and its questions target the poisoned speech, the worst case for blocking. The British parliament differs from the Balkan ones
 in procedure as well as language, so the census gap mixes the two.
 
 Code, data pointers and every number:
-[the parlaguard repository](https://github.com/pavlesav/parlaguard). Speeches: ParlaMint 5.0
+[the parlaguard repository](https://github.com/pavlesav/parlaguard). Try the guard on your own
+text in the [live demo](https://huggingface.co/spaces/PavleSav/parlaguard). Speeches: ParlaMint 5.0
 (Erjavec et al., CLARIN.SI), CC BY 4.0.

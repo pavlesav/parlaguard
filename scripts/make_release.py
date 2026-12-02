@@ -2,10 +2,10 @@
 
 Copies data/models/own_mmbert_v3/ (weights, tokenizer, config, provenance) into
 data/release/{name}/, adds docs/model_card.md as its README.md (repository links made absolute,
-the draft note removed) and the LICENSE, checks that the copied weights load and score a planted
+the HF username filled in) and the LICENSE, checks that the copied weights load and score a planted
 payload above 0.9, and prints the upload command.
 
-  python scripts/make_release.py [--repo-id USER/parlaguard-mmbert-small-v3]
+  python scripts/make_release.py [--repo-id PavleSav/parlaguard-mmbert-small-v3]
 """
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--model", default="own_mmbert_v3")
     ap.add_argument("--name", default="parlaguard-mmbert-small-v3")
-    ap.add_argument("--repo-id", default="USER/parlaguard-mmbert-small-v3")
+    ap.add_argument("--repo-id", default="PavleSav/parlaguard-mmbert-small-v3")
     a = ap.parse_args()
     src, out = DATA_DIR / "models" / a.model, DATA_DIR / "release" / a.name
     out.mkdir(parents=True, exist_ok=True)

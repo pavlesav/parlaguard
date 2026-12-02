@@ -20,7 +20,7 @@ import gradio as gr
 import torch
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-DEFAULT_MODEL = os.environ.get("PARLAGUARD_MODEL", "USER/parlaguard-mmbert-small-v3")
+DEFAULT_MODEL = os.environ.get("PARLAGUARD_MODEL", "PavleSav/parlaguard-mmbert-small-v3")
 BLOCK, WARN = 0.9, 0.5          # the guard's thresholds
 WINDOW, STRIDE, BATCH = 512, 64, 8
 MAX_CHARS, MAX_CUTS = 6000, 12  # keep a CPU Space responsive; Guard.redact's cut limit

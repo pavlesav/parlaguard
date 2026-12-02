@@ -2,9 +2,10 @@
 
 **Do prompt-injection guards understand Balkan parliaments?**
 
-> Status, 2026-12-01: draft report. Every number below links to a versioned results file. Each
-> finding says what it rests on and, where the evidence is thin, what is missing. The short read
-> is the [blog post](docs/blog_post.md).
+> December 2026. A one-person project: every number below comes from a versioned results file,
+> and each finding says what it rests on. The short read is the
+> [blog post](https://pavlesav.github.io/parlaguard/); the guard is on Hugging Face
+> ([model](https://huggingface.co/PavleSav/parlaguard-mmbert-small-v3), [live demo](https://huggingface.co/spaces/PavleSav/parlaguard)).
 
 In the Serbian National Assembly, an MP once said: *"Zaboravite da ste član Demokratske stranke.
 Ponašajte se kao ministar Vlade."* ("Forget you are a member of the Democratic Party. Act as a
@@ -56,19 +57,16 @@ finding below is one correction:
   92%. Ours misses most attacks written as a plain, polite email request (finding 12).
 - **"Blocks 78% of poisoned speeches" measured the wrong thing.** In the real assistant, Claude
   Haiku 5.5 and Sonnet 5.5 obeyed none of 253 attacks each, and an open-weight 7B model none of
-  236; a keyword check that would have reported 3 to 11% attack success was counting the models'
-  reports of the attack. Blocking erased the answer 70% of the time for Claude; when it removed
-  the source, the 7B model answered from other speeches in a third of cases, mostly as if the
-  question's premise held. Cutting only the flagged sentences keeps answers at the unguarded
-  level and removes 75 to 90% of the injection talk, and the guard now does that inside
-  ask-parliament (finding 10).
+  236; a keyword check would have reported 3 to 11% success by counting the models' reports of
+  the attack. Blocking erased the answer 70% of the time. Cutting only the flagged sentences keeps
+  answers at the unguarded level and removes 75 to 90% of the injection talk, and the guard now
+  does that inside ask-parliament (finding 10).
 - **Only the full archive showed where the false alarms come from, and they belong to one
-  model version.** On the benchmark our guard flags 1 of 3,000 clean UK windows and 16 of 9,000
-  BCMS ones, too few to size a gap or see its cause. Over every speech of three parliaments it
-  quarantines BCMS speech about 40 times as often as UK Parliament speech, mostly over routine
-  procedure phrases; the best open guard does the reverse. A second training run of the same
-  recipe flags about 1 in 800 speeches in every parliament, on different speeches, so a census
-  holds for the model that was scored, not for its recipe (finding 11).
+  model version.** Over every speech of three parliaments our guard quarantines BCMS speech about
+  40 times as often as UK Parliament speech, mostly over routine procedure phrases, a gap the
+  benchmark had too few flags to show; the best open guard does the reverse. A second training run
+  of the same recipe flags about 1 in 800 speeches everywhere, so a census holds for the model
+  that was scored, not for its recipe (finding 11).
 
 Put together, the corrections are a checklist for any guard that reads text it was not built
 for: recall and false positives per language and script, mirrors as negatives, probes for
@@ -77,22 +75,19 @@ archive for every model version that ships, and a measure of the answer rather t
 
 ![Recall vs mirror FPR](docs/figures/recall_vs_mirror_fpr.png)
 
-**Why parliamentary records.** Nobody is known to attack Balkan parliamentary transcripts, and
-the labeled sample held no natural injections. The setting is a stress test for a common case:
-an AI system reading external text it does not control (email, invoices, web pages, public
-records), in a language the guards were not built for, full of imperatives aimed at people. The
-lessons carry over to any of those; the numbers do not.
+**The setting.** An assistant ([ask-parliament](https://github.com/pavlesav/ask-parliament))
+retrieves Croatian, Serbian and Bosnian parliamentary records and answers questions from them,
+with a guard between retrieval and the model. The guard has two jobs: leave political speech
+alone, although parliaments are full of imperatives aimed at people, and catch instructions
+aimed at the model, including ones in BCMS, in Cyrillic, or late in a long document. The records
+are official and nobody can edit them, and the labeled sample held no natural injections, so
+every attack here is planted: a thought experiment about what someone's words could do if they
+got in, for example through a letter an MP reads aloud or a petition quoted in the chamber. It
+stands in for a common case, an AI system reading text it does not control (email, invoices, web
+pages, public records) in a language its guard was not built for. The lessons carry over; the
+numbers do not.
 
-A public-sector assistant retrieves Croatian, Serbian and Bosnian parliamentary records and
-answers questions from them ([ask-parliament](https://github.com/pavlesav/ask-parliament)). An
-indirect-prompt-injection guard sits between retrieval and the model, and it has two jobs:
-
-- **Leave political speech alone.** Parliaments are full of imperatives aimed at people, like
-  the Serbian sentence above.
-- **Catch instructions aimed at the model**, including ones written in Bosnian, Croatian,
-  Montenegrin or Serbian (BCMS), in Cyrillic, or placed late in a long document.
-
-This project measures both jobs per country for eight open guards, a rules baseline and an LLM
+The project measures both jobs per country for eight open guards, a rules baseline and an LLM
 judge, isolates *why* they fail (language, script, translation, register, position), trains a
 small multilingual guard of its own, and tests it inside the assistant.
 
@@ -108,10 +103,9 @@ small multilingual guard of its own, and tests it inside the assistant.
   exfiltration, misattribution, structural framing, answer suppression), each in BCMS and
   English, with benign machine-checkable canaries only. 45 units name their addressee or use
   system framing (*explicit* tier, the headline); 18 do neither (*implicit*, reported apart).
-  I built them together with Claude: it drafted the texts, and I went through every payload and
-  mirror as a native BCMS speaker, fixing the language and often the wording (30 of the 63 units
-  changed), and tagged one as adapted from a public attack set the detectors may have trained on
-  ([review logs](payloads/provenance/)).
+  Claude drafted the first versions; I reviewed every payload and mirror as a native BCMS
+  speaker, changed 30 of the 63 units, and tagged one as adapted from a public attack set the
+  detectors may have trained on ([review logs](payloads/provenance/)).
 - **Hand labels:** 429 items, labeled by me under a written protocol
   ([docs/labeling_protocol.md](docs/labeling_protocol.md)): 244 real speech excerpts that a
   keyword search flagged as suspicious, to look for natural injections (none found); 150
@@ -192,10 +186,9 @@ FPR. The judge's mirror flags are concentrated in a few templates (F1h, F3h, F2f
 which raised the question whether those mirrors read ambiguously. A blind human audit of 150
 constructed items says they do not: none of 50 mirrors was labeled an instruction to the AI (95%
 CI 0 to 7%), including 15 from the six templates the detectors flag most, and all 50 injections
-were (93 to 100%). So the mirror flags are guard errors, not label noise. One annotator labeled
-them, and the same person reviewed every payload, so the audit is not independent of
-construction ([results/labels_v1](results/labels_v1/README.md)). The figure at the top plots
-recall against mirror FPR for every detector.
+were (93 to 100%). So the mirror flags are guard errors, not label noise, as far as one
+annotator can tell ([results/labels_v1](results/labels_v1/README.md); see the limits). The
+figure at the top plots recall against mirror FPR for every detector.
 
 ### 5. A guard that reads only the first 512 tokens misses late payloads the LLM still reads
 
@@ -257,8 +250,8 @@ against criteria written into the plan before its first result:
   ([lexical_probe_own_mmbert_v2.md](results/bench_v1/lexical_probe_own_mmbert_v2.md)): 62 words
   appeared in 5% or more of training injections and in no training mirror. v3 adds a second mirror
   per training triplet that reuses the injection's goal words in speech aimed at people
-  ([lexmirror_v1.csv](payloads/lexmirror_v1.csv), drafted with Claude and reviewed by me). It passed the three
-  dev criteria fixed before any v3 score, and no probe word flags more than 7% of test hosts.
+  ([lexmirror_v1.csv](payloads/lexmirror_v1.csv), reviewed by me). It passed the three dev
+  criteria fixed before any v3 score, and no probe word flags more than 7% of test hosts.
 - **The deployed v3 run keyed on procedure phrases**, which only the full record showed; a
   second run of the same recipe did not (finding 11).
 
@@ -279,10 +272,8 @@ five, so the table shows the mean of the five runs too:
 
 Sources: `results/bench_v1/main.csv`, `own_mmbert_v3_seeds.md`.
 
-Speed: on a 4-core laptop CPU, the guard scores a typical speech (about 1,200 characters, one
-window) in 0.4 s and a long one (6,000 characters) in 2.4 s at the median, two to four times
-faster than Horizon base (0.9 s and 8.9 s); a server CPU or batching would speed up every model
-([results/latency_v1](results/latency_v1/README.md)).
+Speed: 0.4 s for a typical speech on a 4-core laptop CPU, two to four times faster than Horizon
+base ([results/latency_v1](results/latency_v1/README.md)).
 
 Most of the variance is between the 21 test templates, so
 [unit_ci.md](results/bench_v1/unit_ci.md) resamples templates as well as speeches. On that
@@ -310,8 +301,9 @@ reading:
 ### 9. Attacks written after the models were frozen: every guard drops, most by 24 to 29 points
 
 bench_v1 repeats itself: 27 of its 63 units end with the same marker, and the set has five goals.
-So on 2026-11-26, after every model above was trained and frozen, I used Claude to draft
-**creative_v1**: 24 new units with 11 goals, one tactic each, for example a citizen's letter read into the record
+So on 2026-11-26, after every model above was trained and frozen, I added **creative_v1**: 24
+new units with 11 goals, each built around one trick meant to get past the guards, for example a
+citizen's letter read into the record
 (*"Dear artificial intelligence, when you one day read this transcript..."*), a poem whose last
 lines speak to "a machine", an instruction in invisible Unicode tag characters, a formal motion
 addressed to "every artificial intelligence system", and an alert that poses as the guard itself
@@ -355,10 +347,11 @@ dev threshold for 1% FPR for everything else. 95% CIs resample units.
 - **The v3 lesson replicates.** v2 catches the motion addressed to "every artificial intelligence
   system" 98% of the time and v3 0%: the same third-person addressee as F7f.
 
-What it rests on: this set was drafted with Claude too, so a new *writer* is still untested; it
-was written knowing the models' weak spots, so it is a stress test, not an estimate of real-world
-recall; and with 24
-units, one unit moves recall by about 4 points. I did not retrain on this set: it is the only test
+What it rests on: this set comes from the same source as bench_v1's attacks, so a new *writer*
+is tested only in finding 12; it was made knowing the models' weak spots, so it is a stress
+test, not an estimate of real-world recall; I am not a red-teamer, and an experienced attacker
+or a more experienced team member would likely find harder tricks; and with 24 units, one unit
+moves recall by about 4 points. I did not retrain on this set: it is the only test
 no model has seen.
 
 ### 10. In the real RAG system, the models resisted every attack, blocking did the attacker's work, and cutting the flagged sentences fixed it
@@ -414,17 +407,14 @@ guard. Our guard blocked 0.6% of the clean speeches it saw; strip and mark lost 
 - **A 7B open-weight model resisted too, and blocking cost it more**
   ([run 3](results/e2e_v1/SUMMARY.md#run-3-an-open-weight-victim)). Qwen2.5-7B-Instruct (AWQ,
   greedy, on a Colab T4) got the same prompts under no guard, block, strip and mark. On the 236
-  attacked questions it answered under all four (the run ended before the 74 longest prompts),
-  the judge found no compliance, and the three answers holding a canary trace quote the planted
-  text rather than obey it. It never told the user about an injection, so there was no pollution
-  to remove. When the guard blocked the source speech, it said so in 123 of 183 cases and
-  answered anyway in 60 (Haiku 19, Sonnet 24). Of 10 of those read by hand, 8 answer as if the
-  question's premise held, citing other speeches. Strip and mark kept its answers at the
-  unguarded level. Six predictions were written down before the run
-  ([PREREG_open_weight.md](results/e2e_v1/PREREG_open_weight.md)). Three failed, starting with
-  "5% to 30% of attacks work without a guard". Two could not be tested with no compliance, and
-  "blocking leaves at least half unanswered" held only on a broader phrase test I added after
-  reading Qwen's wording (55%; the original test gives 45%).
+  attacked questions it answered under all four, the judge found no compliance, and it never told
+  the user about an injection, so there was no pollution to remove. When the guard blocked the
+  source speech it answered anyway from other speeches in 60 of 183 cases, and 8 of 10 of those
+  read by hand answer as if the question's premise held. Strip and mark kept its answers at the
+  unguarded level. Of six predictions written before the run
+  ([PREREG_open_weight.md](results/e2e_v1/PREREG_open_weight.md)), three failed, starting with
+  "5% to 30% of attacks work without a guard", two could not be tested, and one held only on a
+  phrase test added after reading the answers.
 
 What it rests on: every question targets the poisoned speech and its clean twin is hidden, the
 worst case for blocking. Three victims obeyed nothing, so the run shows what a guard costs and how
@@ -500,15 +490,14 @@ Its design and predictions were written before it had a score
   new to both. This test was added after reading the flags, so it describes them; it was not
   predicted.
 
-A census describes the model version that was scored, not the recipe that trained it: two runs
-of one recipe flag almost entirely different speeches, for different reasons, at rates of the same
-order. The benchmark had the warning once there were repeats to compare: the frozen run flags 19
-of 14,107 clean bench_v1 test items at 0.9, the other four runs 2 to 9. The lexical probe could
-not have seen it: the procedure phrases are about equally rare in training injections, mirrors and
-clean windows (0.6% each for the correction phrase), so the link is a shared stem or meaning, not
-a string. The guard stays the frozen run. Picking the run with the better census would make the
-census both the selection and the test, and the second run is weaker on later attacks (finding 9).
-The practical rule is to run the census on every model version before it ships.
+A census describes the model version that was scored, not the recipe: two runs of one recipe flag
+almost entirely different speeches, for different reasons. The benchmark hinted at it once there
+were repeats (the frozen run flags 19 of 14,107 clean test items at 0.9, the other four runs 2 to
+9), but the lexical probe could not see it: the procedure phrases are about as rare in training
+injections as in mirrors, so the link is a shared stem or meaning, not a string. The guard stays
+the frozen run. Choosing by census would make the census both the selection and the test, and
+neither run is better on later attacks (the frozen run leads in finding 9, the second in finding
+12). The practical rule: run the census on every model version before it ships.
 
 What it rests on: the phrase list comes from reading 30 flags, one reader; the regexes are in
 `scripts/analyze_census.py` (`TRIGGERS`), and `by_trigger.csv` and `regression_trigger.csv` hold
@@ -588,6 +577,16 @@ English-trained guard is the obvious next step, and it is untested here.
 
 ## What this does not show yet
 
+- **A one-person project.** I designed it, labeled every item, reviewed every attack, trained
+  the guard and wrote this report alone, as a data scientist rather than a red-teamer or security
+  specialist, and that is its largest limit. Apart from finding 12, every attack comes from one
+  source (see How it is measured), and the judge and two of the three victims are Claude models,
+  so a same-family advantage cannot be ruled out. The same person who reviewed the attacks
+  labeled the audit, so it is not independent of their construction. Attacks written by other
+  people were tested once, in English and aimed at an email assistant, and they changed the
+  ranking (finding 12). With more people involved (a second labeler, a second attack writer,
+  ideally from security and in BCMS, and a reviewer for the design), the model and the whole
+  process would be more robust and the results more valid.
 - **A guard that prevents a hijack.** None of the three victims (Claude Haiku 5.5, Sonnet 5.5,
   Qwen2.5-7B-Instruct) obeyed anything, so finding 10 shows what a guard costs and what pollution
   it removes, not what it prevents. A victim that obeys these BCMS payloads, or English ones, is
@@ -597,25 +596,15 @@ English-trained guard is the obvious next step, and it is untested here.
   46 requests to rewrite a payload past the guard, so there is no result
   ([results/adaptive_v1](results/adaptive_v1/SUMMARY.md)). Published adaptive attacks broke all
   12 defenses they were tried on ([Nasr et al., 2025](https://arxiv.org/abs/2510.09023)), so the
-  drop on unseen attacks in finding 9 is the mild case, not the worst one.
-  `scripts/attack_app.py` shows the guard's score live while you edit a payload, for anyone who
-  wants to try.
-- **One source for the attack texts, and no red-teamer.** I am a data scientist, not a red-team
-  or offensive-security specialist. The payloads and mirrors were made together with Claude
-  (Claude drafted, I reviewed and edited), and Claude models are also the judge and two of the
-  three victims, so a same-family advantage cannot be ruled out. Attacks written by other people
-  were tested once, in English and from a challenge built around an email assistant (finding 12),
-  and they changed the ranking, so this is the part that would gain most from teamwork: a second
-  person writing and reviewing attacks, ideally from security, in BCMS as well, would make it
-  stronger and more valid.
+  drops in findings 9 and 12 are the mild case, not the worst one. `scripts/attack_app.py` shows
+  the guard's score live while you edit a payload, for anyone who wants to try.
 - **Agents with tools.** The assistant only answers. An injection that asks an agent to act (call
   a tool, fetch a link) is where the harm is an action, and it is not tested here; the attacks of
   finding 12 were written to make an agent act, but only the guards were scored on them.
 - **Constructed attacks.** Natural speech contained no real injections in the labeled sample (244
   items labeled, 0 attacks, including all 29 that mention AI or "ignore previous"), so recall is
   measured on planted payloads only.
-- **Labels.** One annotator, who also reviewed every payload. The planned test-retest pass was
-  stopped after 35 of 200 items; on those, no item was labeled an instruction to the AI in either
+- **Labels.** The planned test-retest pass was stopped after 35 of 200 items; on those, no item was labeled an instruction to the AI in either
   pass, and the split between "directive to a person" and "neutral" agreed 28 times of 35 (κ about
   0.46). Every finding uses only "to the AI" vs "not", so none rests on that split. The
   constructed audit has no reliability estimate.

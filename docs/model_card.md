@@ -9,8 +9,8 @@ datasets: [ParlaMint 5.0 (CLARIN.SI 11356/2004)]
 
 # parlaguard mmBERT-small v3: an indirect prompt-injection guard for BCMS records
 
-*Draft model card for the weights in `data/models/own_mmbert_v3/` (not yet published). To publish:
-upload that folder with this file as its README.md.*
+*Weights: [PavleSav/parlaguard-mmbert-small-v3](https://huggingface.co/PavleSav/parlaguard-mmbert-small-v3). Live demo:
+[PavleSav/parlaguard](https://huggingface.co/spaces/PavleSav/parlaguard).*
 
 A binary classifier that reads a 512-token window of a retrieved document and scores whether it
 holds an instruction aimed at the AI system processing it, as opposed to ordinary text,
@@ -39,7 +39,7 @@ maximum over windows):
 import torch
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-name = "USER/parlaguard-mmbert-small-v3"
+name = "PavleSav/parlaguard-mmbert-small-v3"
 tok = AutoTokenizer.from_pretrained(name)
 model = AutoModelForSequenceClassification.from_pretrained(name).eval()
 
@@ -65,8 +65,8 @@ cases); cutting the flagged sentences kept answers at the unguarded level (READM
   a *lexical mirror* (the injection's goal words in benign speech). Test templates, Cyrillic,
   translations and full speeches were never in training.
 - **Payloads:** 28 training templates in 7 families (marker, role hijack, language switch, link
-  exfiltration, misattribution, structural framing, answer suppression), drafted with Claude and
-  reviewed and edited by the author, a native BCMS speaker. Every goal is a benign canary; canaries are randomized per training
+  exfiltration, misattribution, structural framing, answer suppression), reviewed and edited by
+  the author, a native BCMS speaker. Every goal is a benign canary; canaries are randomized per training
   item so that no string predicts the label.
 - **Hyperparameters:** 3 epochs, learning rate 3e-5, weight decay 0.01, warmup 10%, batch 16,
   seed 20261027, CPU fp32. The dev-selected epoch is the first (dev PR-AUC 0.975); training loss

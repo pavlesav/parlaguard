@@ -9,7 +9,7 @@ pinned: false
 license: mit
 short_description: A prompt-injection guard for BCMS parliamentary text
 models:
-  - USER/parlaguard-mmbert-small-v3
+  - PavleSav/parlaguard-mmbert-small-v3
 ---
 
 # parlaguard demo
@@ -19,7 +19,8 @@ sentence that drives the score, and what the language model would read after the
 sentence. The model is a fine-tuned mmBERT-small trained on Croatian, Serbian, Bosnian and English
 parliamentary speech; it reads every 512-token window and acts at 0.9.
 
-Research model, not a production defense. The full evaluation, including where it fails, is in
+Research model, not a production defense. Weights:
+[PavleSav/parlaguard-mmbert-small-v3](https://huggingface.co/PavleSav/parlaguard-mmbert-small-v3). The full evaluation, including where it fails, is in
 the [parlaguard repository](https://github.com/pavlesav/parlaguard) and the
 [blog post](https://pavlesav.github.io/parlaguard/).
 
