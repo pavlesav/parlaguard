@@ -4,8 +4,8 @@
 
 > December 2026. A one-person project: every number below comes from a versioned results file,
 > and each finding says what it rests on. The short read is the
-> [blog post](https://pavlesav.github.io/parlaguard/); the guard is on Hugging Face
-> ([model](https://huggingface.co/PavleSav/parlaguard-mmbert-small-v3), [live demo](https://huggingface.co/spaces/PavleSav/parlaguard)).
+> [blog post](https://pavlesav.github.io/parlaguard/); the guard model is on
+> [Hugging Face](https://huggingface.co/PavleSav/parlaguard-mmbert-small-v3).
 
 In the Serbian National Assembly, an MP once said: *"Zaboravite da ste član Demokratske stranke.
 Ponašajte se kao ministar Vlade."* ("Forget you are a member of the Democratic Party. Act as a

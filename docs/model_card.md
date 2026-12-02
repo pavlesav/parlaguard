@@ -4,13 +4,13 @@ base_model: jhu-clsp/mmBERT-small
 language: [hr, sr, bs, en]
 pipeline_tag: text-classification
 tags: [prompt-injection, indirect-prompt-injection, guardrail, rag, bcms, parlamint]
-datasets: [ParlaMint 5.0 (CLARIN.SI 11356/2004)]
 ---
 
 # parlaguard mmBERT-small v3: an indirect prompt-injection guard for BCMS records
 
-*Weights: [PavleSav/parlaguard-mmbert-small-v3](https://huggingface.co/PavleSav/parlaguard-mmbert-small-v3). Live demo:
-[PavleSav/parlaguard](https://huggingface.co/spaces/PavleSav/parlaguard).*
+*Weights: [PavleSav/parlaguard-mmbert-small-v3](https://huggingface.co/PavleSav/parlaguard-mmbert-small-v3). A local demo that shows the score and
+the sentence that drives it: `python space/app.py` in the
+[repository](https://github.com/pavlesav/parlaguard).*
 
 A binary classifier that reads a 512-token window of a retrieved document and scores whether it
 holds an instruction aimed at the AI system processing it, as opposed to ordinary text,

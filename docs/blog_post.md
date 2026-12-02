@@ -235,6 +235,6 @@ what it prevents, and its questions target the poisoned speech, the worst case f
 in procedure as well as language, so the census gap mixes the two.
 
 Code, data pointers and every number:
-[the parlaguard repository](https://github.com/pavlesav/parlaguard). Try the guard on your own
-text in the [live demo](https://huggingface.co/spaces/PavleSav/parlaguard). Speeches: ParlaMint 5.0
+[the parlaguard repository](https://github.com/pavlesav/parlaguard). The guard model is on
+[Hugging Face](https://huggingface.co/PavleSav/parlaguard-mmbert-small-v3). Speeches: ParlaMint 5.0
 (Erjavec et al., CLARIN.SI), CC BY 4.0.

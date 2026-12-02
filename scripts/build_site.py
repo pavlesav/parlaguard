@@ -23,8 +23,7 @@ SITE = "https://pavlesav.github.io/parlaguard/"
 REPO = "https://github.com/pavlesav/parlaguard"
 PREVIEW_IMAGE = "figures/recall_vs_mirror_fpr.png"   # the card LinkedIn and others show for the link
 NAV = [("Code and full report", REPO),
-       ("Model", "https://huggingface.co/PavleSav/parlaguard-mmbert-small-v3"),
-       ("Live demo", "https://huggingface.co/spaces/PavleSav/parlaguard")]
+       ("Model on Hugging Face", "https://huggingface.co/PavleSav/parlaguard-mmbert-small-v3")]
 WIDE = {"how_a_test_works.png", "shortcuts.png", "fpr_script_translation.png", "recall_by_position.png",
         "e2e_guard_actions.png"}
 DESCRIPTION = ("What open prompt-injection guards do with Croatian, Serbian and Bosnian parliamentary "
