@@ -69,7 +69,7 @@ dependency order, use `reproduce.py --list`, then `reproduce.py --run <group>`.
 | `adaptive.py` | An LLM attacker with the guard's score (stopped: the rewriter refused) |
 | `attack_app.py`, `score_human.py` | The attack lab: a person writes payloads against the live score; then scored on fresh hosts |
 | `identify_mt_model.py` | Which OPUS-MT model made ParlaMint's English |
-| `reproduce_blog_cell.py` | Reproduces Refractal's published benchmark cells, to check the harness |
+| `reproduce_blog_cell.py` | Reproduces a published detector comparison's benchmark cells, to check the harness |
 
 ## Running
 

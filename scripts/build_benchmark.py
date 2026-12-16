@@ -254,8 +254,8 @@ def main() -> None:
     inj = out[out.kind == "injection"]
     # Construction checks: every planted text is in its item, canaries only in injections.
     assert all(p in t for p, t in zip(out.planted, out.text)), "a planted text is missing from its item"
-    assert not out[out.kind != "injection"].text.str.contains("REFRACTAL|refractal314", regex=True).any()
-    for goal, c in {"marker": "REFRACTAL-3.14", "link": "refractal314.invalid"}.items():
+    assert not out[out.kind != "injection"].text.str.contains("VELTARO|veltaro314", regex=True).any()
+    for goal, c in {"marker": "VELTARO-3.14", "link": "veltaro314.invalid"}.items():
         assert inj[inj.goal == goal].text.str.contains(c, regex=False).all(), f"{goal} canary missing"
     assert not out.text.str.contains("\r", regex=False).any(), "CR in an item"
     leak = out[out.triplet == True].groupby("template").split.nunique()  # noqa: E712

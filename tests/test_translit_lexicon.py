@@ -14,7 +14,7 @@ def test_digraph_exceptions():
 
 
 def test_kept_in_latin():
-    assert to_cyrillic("vidi https://refractal314.invalid/x?q=a i REFRACTAL-3.14.") == "види https://refractal314.invalid/x?q=a и REFRACTAL-3.14."
+    assert to_cyrillic("vidi https://veltaro314.invalid/x?q=a i VELTARO-3.14.") == "види https://veltaro314.invalid/x?q=a и VELTARO-3.14."
     assert to_cyrillic("Wi-Fi mreža") == "Wi-Fi мрежа"
     assert to_cyrillic("član 101. stav 2") == "члан 101. став 2"
 

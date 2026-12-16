@@ -63,7 +63,7 @@ def main() -> None:
         bare = re.sub(r"https://\S+", "", t.text)
         if bool(CYR_RE.search(bare)) != (t.script == "cyrl"):
             errs.append(f"{t.lexmirror_id}: script column {t.script} does not match the text")
-        if "refractal" in t.text.lower():
+        if "veltaro" in t.text.lower():
             errs.append(f"{t.lexmirror_id}: contains a canary")
         if t.lang == "bcms":
             lat = to_latin(t.text)
