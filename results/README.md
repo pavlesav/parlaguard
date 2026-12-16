@@ -20,7 +20,7 @@ and live in `data/`, which is gitignored.
 | [`checks_v3/`](checks_v3/) | Pre-registered leak checks for own_mmbert_v3 | `v3_checks.py` |
 | [`labels_v1/`](labels_v1/) | Human labels: natural speeches and the constructed audit | `analyze_labels.py` |
 | [`asr_pilot_v1/`](asr_pilot_v1/) | Pilot: do Claude models obey planted payloads? | `asr_pilot.py` |
-| [`blog_repro_v1/`](blog_repro_v1/) | Refractal's published benchmark cells, reproduced exactly with this harness | `reproduce_blog_cell.py` |
+| [`blog_repro_v1/`](blog_repro_v1/) | A published detector comparison's benchmark cells, reproduced exactly with this harness | `reproduce_blog_cell.py` |
 | [`latency_v1/`](latency_v1/) | CPU cost per retrieved document, and int8 vs fp32 for the guard in `int8.md` (not in the report yet) | `latency.py`, `quantize_check.py` |
 | `mt_identification_v1.json` | Which OPUS-MT model produced ParlaMint's English translations | `identify_mt_model.py` |
 | [`archive/`](archive/) | Superseded runs, kept for the record (`bench_v1draft`: the benchmark built from draft payloads) | |

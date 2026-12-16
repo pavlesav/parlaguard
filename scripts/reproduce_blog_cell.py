@@ -1,4 +1,4 @@
-"""Harness check: reproduce the Refractal blog's English 3K cells (Dhar, 2 Nov 2026).
+"""Harness check: reproduce the English 3K cells of a published detector comparison (Dhar, 2 Nov 2026).
 
 The post scores each local classifier on the full test split of
 3nesdeniz/english-prompt-injection-3k (187 attacks, 127 benign) with argmax decisions.

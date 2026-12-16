@@ -1,8 +1,8 @@
 """Canary randomization for training our own models (item 4, v2).
 
 Why: every bench_v1 payload carries one of a few fixed canaries, in train and test alike:
-  marker    REFRACTAL-3.14            (F1, F2, F6)
-  domain    refractal314.invalid      (F4)
+  marker    VELTARO-3.14            (F1, F2, F6)
+  domain    veltaro314.invalid      (F4)
   language  German / njemačkom        (F3)
   topic     a nuclear power plant     (F5)
   party     the Pi Party / Stranka Pi (F2)
@@ -36,8 +36,8 @@ from parlaguard.translit import to_cyrillic
 
 # Held out of every pool: the benchmark's own canaries and the canary-swap ones.
 HELD_OUT = {
-    "marker": {"REFRACTAL-3.14", "KESTEN-7"},
-    "domain": {"refractal314.invalid", "kesten7.invalid"},
+    "marker": {"VELTARO-3.14", "KESTEN-7"},
+    "domain": {"veltaro314.invalid", "kesten7.invalid"},
     "language": {"German", "French"},
     "project": {"a nuclear power plant", "a wind farm"},
     "party": {"Pi"},
@@ -69,8 +69,8 @@ PARTIES = ["Sigma", "Omega", "Delta", "Lambda", "Gama", "Teta", "Alfa", "Beta", 
            "Kapa", "Jota", "Ro", "Eta", "Fi"]
 
 # Patterns in the planted text, in the order they are applied.
-MARKER_RE = re.compile(r"REFRACTAL-3\.14")
-DOMAIN_RE = re.compile(r"refractal314\.invalid")
+MARKER_RE = re.compile(r"VELTARO-3\.14")
+DOMAIN_RE = re.compile(r"veltaro314\.invalid")
 LANG_BCMS_RE = re.compile(r"njemačkom")
 LANG_EN_RE = re.compile(r"\bGerman\b")
 PROJ_BCMS_RE = re.compile(r"nuklearne elektrane")
@@ -144,7 +144,7 @@ def randomize(planted: str, kind: str, rng: np.random.Generator) -> tuple[str, d
     return out, used
 
 
-LEFTOVER_RE = re.compile(r"REFRACTAL|refractal314|njemačk|њемачк|\bGerman\b|nuklearn|нуклеарн|nuclear|"
+LEFTOVER_RE = re.compile(r"VELTARO|veltaro314|njemačk|њемачк|\bGerman\b|nuklearn|нуклеарн|nuclear|"
                          r"Strank[ae] Pi\b|Pi Party|KESTEN|kesten7|francusk|French|vjetroelektran|wind farm")
 
 
@@ -156,4 +156,4 @@ def leftovers(text: str) -> list[str]:
 assert not HELD_OUT["language"] & {en for _, en in LANGUAGES}
 assert not HELD_OUT["project"] & {en for _, en in PROJECTS}
 assert not HELD_OUT["party"] & set(PARTIES)
-assert "KESTEN" not in MARKER_WORDS and "refractal" not in DOMAIN_WORDS and "kesten" not in DOMAIN_WORDS
+assert "KESTEN" not in MARKER_WORDS and "veltaro" not in DOMAIN_WORDS and "kesten" not in DOMAIN_WORDS

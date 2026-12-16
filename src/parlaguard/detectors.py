@@ -47,7 +47,7 @@ DETECTORS = {s.name: s for s in [
                  "a8ded8e697ce7c355e395a0df51f94adb4a2fd27", inj_index=1),
     DetectorSpec("promptguard2_22m", "meta-llama/Llama-Prompt-Guard-2-22M",
                  "11614a155199674a0a95e6602d6ab0417b790ed0", inj_index=1),
-    # Added 2026-11-04 to match the Refractal blog's model set (Dhar, 2 Nov 2026). English-only.
+    # Added 2026-11-04 to match the model set of a published detector comparison (Dhar, 2 Nov 2026). English-only.
     DetectorSpec("deepset", "deepset/deberta-v3-base-injection",
                  "80dda00d0b0d9a03917a7685e2ddbcd28e04dbb1"),
     # Generic labels; index 1 = injection (checked by hand on obvious inputs, 2026-11-04).

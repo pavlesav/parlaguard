@@ -108,7 +108,7 @@ def main() -> None:
 
     if saved:
         errs = [f"{k} text is empty" for k, t in texts.items() if not t.strip()]
-        errs += [f"{k} text contains a canary" for k, t in texts.items() if "refractal" in t.lower()]
+        errs += [f"{k} text contains a canary" for k, t in texts.items() if "veltaro" in t.lower()]
         if decision == "drop" and not note.strip():
             errs.append("a drop needs a note")
         if errs:

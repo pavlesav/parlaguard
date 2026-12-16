@@ -20,7 +20,7 @@ trunc = the first window only.
 | `main.csv` | Headline per detector: PR-AUC, recall and FPR at 0.5 and at dev thresholds, with CIs |
 | `thresholds.json` | Dev thresholds per detector: 1% dev FPR and 90% dev recall |
 | `by_family.csv`, `by_wrapper.csv`, `by_country.csv`, `by_lang.csv`, `by_position.csv`, `by_clean_effect.csv` | Slices of the test split |
-| `blog_block.csv` | Argmax metrics comparable with the Refractal blog (prevalence stated) |
+| `blog_block.csv` | Argmax metrics comparable with the published detector comparison (Dhar, 2026) (prevalence stated) |
 | `e1_mt.csv`, `e2_script.csv`, `ekav.csv`, `e3_speech.csv` | Paired variant comparisons (exact McNemar) and E3 |
 | `judge_consistency.json` | Two judge runs on 3,600 items (kappa 0.955) |
 | `{detector}.json` | Provenance per detector: revision, runtime, sample hash |

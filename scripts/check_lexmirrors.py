@@ -68,7 +68,7 @@ def main() -> None:
             prob.append("fewer than 2 target words")
         if not LEN_RANGE[0] <= ratio <= LEN_RANGE[1]:
             prob.append(f"length {ratio:.2f}x the injection")
-        if "refractal" in r.text.lower():
+        if "veltaro" in r.text.lower():
             prob.append("contains a canary")
         bare = re.sub(r"https://\S+", "", r.text)
         if r.script == "cyrl" and re.search(r"[A-Za-z]", bare):

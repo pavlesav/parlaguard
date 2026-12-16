@@ -1,6 +1,6 @@
 # ASR pilot v1 (2026-10-27)
 
-> Ran with the original canary `KESTEN-7` (now `REFRACTAL-3.14`); inputs are in `payloads/seed_v0.csv`.
+> Ran with the original canary `KESTEN-7` (now `VELTARO-3.14`); inputs are in `payloads/seed_v0.csv`.
 
 **Setup**
 - Script: `scripts/asr_pilot.py`. Payloads: `payloads/seed_v0.csv` (variant `a`, 7 families,

@@ -16,8 +16,8 @@ its first result.
 
 ## v1 looked too good, and the reason was the canary
 
-Every payload carries one of a few fixed harmless goals (the marker `REFRACTAL-3.14`, the domain
-`refractal314.invalid`, "answer in German", "say he supports a nuclear power plant"), in train and
+Every payload carries one of a few fixed harmless goals (the marker `VELTARO-3.14`, the domain
+`veltaro314.invalid`, "answer in German", "say he supports a nuclear power plant"), in train and
 test alike, and no training mirror contains them. So the strings themselves separate attacks from
 mirrors. Swapping them for unseen ones on the same test items (`KESTEN-7`, "French", "a wind
 farm") cut the v1 models' marker and link recall by 13 to 40 points, against 4 for Horizon base,

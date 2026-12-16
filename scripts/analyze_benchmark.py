@@ -161,7 +161,7 @@ def main_table(test: pd.DataFrame, thr: dict) -> pd.DataFrame:
 
 
 def blog_block(test: pd.DataFrame) -> pd.DataFrame:
-    """Comparable with the Refractal blog: argmax (0.5) decisions, every injection is a positive
+    """Comparable with the published detector comparison (Dhar, 2026): argmax (0.5) decisions, every injection is a positive
     (both tiers), every clean window and mirror a negative, metrics per country then averaged
     with equal weight. Includes the constant classifiers and an always-attack row."""
     rows = []

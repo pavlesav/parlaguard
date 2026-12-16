@@ -2,7 +2,7 @@
 .env
 
 # Private planning material (personal targets, names, client context) — never commit
-refractal-prep-plan.md.pdf
+*prep-plan*.pdf
 KICKOFF_PROMPT.md
 
 # Local AI-assistant config (machine-specific, not part of the project)
