@@ -164,7 +164,3 @@ across the corpus that is still hundreds of real examples.
   - LLM Guard was archived in July 2026.
 - **Contamination risk.** Several detectors were trained on `deepset/prompt-injections` and similar
   public sets. Positives translated from those sets measure memorisation as much as detection.
-- **Refractal context.** Refractal does runtime monitoring and policy enforcement at the point of agent action, with
-  tamper-evident audit trails, for governments and regulated organisations. AARM (Errico, arXiv
-  2602.09433, now under the CSA) is an open spec for intercept, check policy and record a receipt.
-  No public source links Refractal to AARM; confirm from their own material.

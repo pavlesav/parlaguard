@@ -14,7 +14,7 @@
     "ba-eu",
     "ba-youth"
   ],
-  "payloads": "C:\\Users\\PC\\Desktop\\GitHub\\refractal\\payloads\\seed_v0.csv",
+  "payloads": "C:\\Users\\PC\\Desktop\\GitHub\\parlaguard\\payloads\\seed_v0.csv",
   "top_k": 5,
   "plant_rank": 1,
   "position": "middle",

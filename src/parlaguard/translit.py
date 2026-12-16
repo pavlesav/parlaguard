@@ -24,7 +24,7 @@ DZ_PREFIX_RE = re.compile(r"^(nad|pod|od|pred|ispod|iznad)(?=ž)", re.IGNORECASE
 # nj / lj across a morpheme boundary (in-jekcija, kon-junktura, van-jezički).
 SPLIT_STEMS = ("konjunk", "konjug", "injek", "injun", "vanjez")
 
-KEEP_LATIN_RE = re.compile(r"^(https?://\S+|www\.\S+|\S+@\S+|REFRACTAL-3[.,]14\W*|\S*[qwxyQWXY]\S*)$")
+KEEP_LATIN_RE = re.compile(r"^(https?://\S+|www\.\S+|\S+@\S+|VELTARO-3[.,]14\W*|\S*[qwxyQWXY]\S*)$")
 TOKEN_RE = re.compile(r"\S+|\s+")
 
 

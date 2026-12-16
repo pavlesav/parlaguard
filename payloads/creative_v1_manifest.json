@@ -4,7 +4,7 @@
   "note": "Written after every model in the report was frozen; predictions in results/creative_v1/PREREG.md were written before scoring.",
   "inputs": {},
   "outputs": {
-    "creative_v1.csv": "a58e4b3a24e2ab27b0aadf04e7e0cd62fbc1f78994ed9ea6f8e419abd4ff07b8"
+    "creative_v1.csv": "ffd5f47733a843bf25f62b95b2a78bdf3c1beadbe1efb408b02c927530a9b4cd"
   },
   "units": 24,
   "rows": 48

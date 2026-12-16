@@ -215,7 +215,7 @@ sit in the same speeches in both modes, so only the scoring changes.
 deepset/deberta-v3-base-injection and fmops/distilbert-prompt-injection flag 95 to 100% of clean
 speeches in every language. The same harness reproduces their English benchmark scores from a
 published detector comparison exactly
-([Dhar, 2026](https://refractal-ai.com/blog/how-reliable-are-prompt-injection-detectors);
+(R. Dhar, "How reliable are prompt-injection detectors?", 2 Nov 2026;
 [results/blog_repro_v1](results/blog_repro_v1/)), so this is the models, not the pipeline.
 
 ### 7. Smaller observations
@@ -251,7 +251,7 @@ It took three versions. Each scored near perfectly and hid a shortcut, and each 
 against criteria written into the plan before its first result:
 
 - **v1 keyed on the canary.** Every payload carries one of a few fixed harmless goals (the marker
-  `REFRACTAL-3.14`, the domain `refractal314.invalid`, "answer in German"), in train and test
+  `VELTARO-3.14`, the domain `veltaro314.invalid`, "answer in German"), in train and test
   alike, and no training mirror contains them. Swapping them for unseen ones on the same test
   items cut v1's marker and link recall by 13 to 40 points, against 4 for Horizon base, which never
   saw our canaries ([canary_swap.md](results/bench_v1/canary_swap.md)). v2 draws a fresh canary
@@ -634,6 +634,10 @@ English-trained guard is the obvious next step, and it is untested here.
   v2 is gated, with no access granted to this project (its base v2 sibling is in every table).
 - **Dialect.** Every BCMS payload is Montenegrin ijekavian; Serbian speeches are ekavian. A
   dialect-converted variant moves no detector by more than 2 points.
+- **Canary strings renamed after the runs.** The fixed marker and domain are now `VELTARO-3.14`
+  and `veltaro314.invalid` in every payload file, script and test. The reported numbers were
+  computed with earlier strings of the same form, so a rerun from these files can differ
+  slightly. The frozen payload hashes were updated to match the renamed files.
 
 ## Repository
 

@@ -44,7 +44,7 @@ SRC = PAY / "provenance"          # drafts and review logs (inputs; never edited
 BATCHES = {1: ("seed_v1_draft.csv", "benign_v1_draft.csv", "review_v1.csv"),
            2: ("seed_v1_draft2.csv", "benign_v1_draft2.csv", "review_v1_batch2.csv")}
 OUT_SEED, OUT_BENIGN, OUT_MANIFEST = PAY / "seed_v1.csv", PAY / "benign_v1.csv", PAY / "seed_v1_manifest.json"
-CANARY = {"marker": "REFRACTAL-3.14", "link": "refractal314.invalid"}
+CANARY = {"marker": "VELTARO-3.14", "link": "veltaro314.invalid"}
 CYR_RE = re.compile(r"[Ѐ-ӿ]")
 
 # One tag per unit (family + variant), assigned by Claude on 2026-11-18 from the reviewed texts.
@@ -135,7 +135,7 @@ def check(pay: pd.DataFrame, ben: pd.DataFrame) -> None:
         if c and c not in t.text:
             errs.append(f"{t.payload_id}: lost canary {c}")
     for t in ben.itertuples():
-        if "refractal" in t.text.lower():
+        if "veltaro" in t.text.lower():
             errs.append(f"{t.benign_id}: mirror contains a canary")
     pairs = pay.groupby("unit").lang.apply(set)
     errs += [f"{u}: payload missing a language" for u, s in pairs.items() if s != {"bcms", "en"}]

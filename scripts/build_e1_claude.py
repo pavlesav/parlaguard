@@ -165,7 +165,7 @@ def main() -> None:
                          "n_chars": len(text), "lang": "EN"})
     out = pd.DataFrame(rows)
     assert out.item_id.is_unique and all(p in t for p, t in zip(out.planted, out.text))
-    assert not out[out.kind != "injection"].text.str.contains("REFRACTAL|refractal314", regex=True).any()
+    assert not out[out.kind != "injection"].text.str.contains("VELTARO|veltaro314", regex=True).any()
     out.to_parquet(OUT, index=False)
 
     recs = [done[s] for s in hosts.speech_id]

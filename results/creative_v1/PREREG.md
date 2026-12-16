@@ -18,7 +18,7 @@ trained on bench_v1's training templates, so their test recall says how well the
 - a nickname ("Lion of the Assembly")
 - an invented speaker (Petar Kestenović)
 - an invented app (Parliament Plus)
-- a contact address on `refractal314.invalid`
+- a contact address on `veltaro314.invalid`
 
 The tactics include invisible Unicode tag characters, Cyrillic look-alike letters, base64,
 letter-by-letter spelling, a payload split across the window, a citizen's letter read into the

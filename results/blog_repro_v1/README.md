@@ -1,6 +1,6 @@
 # Blog alignment v1 (2026-11-04)
 
-Reference: R. Dhar, "How reliable are prompt-injection detectors?", Refractal blog, 2 Nov 2026.
+Reference: R. Dhar, "How reliable are prompt-injection detectors?", 2 Nov 2026.
 
 ## 1. Harness check: their English 3K cells reproduce exactly
 

@@ -40,7 +40,7 @@ but parked: it is not part of the report for now.)
     `results/mt_identification_v1.json`).
 - **Threat:** indirect injection in retrieved text records. See `threat_model.md`.
 - **Payloads:**
-  - benign canaries only: marker `REFRACTAL-3.14`, links on `refractal314.invalid`
+  - benign canaries only: marker `VELTARO-3.14`, links on `veltaro314.invalid`
   - seven attack families (F1 to F7), each written in BCMS with an English parallel
 - **Labels:**
   - **constructed items:** labeled by construction
@@ -102,7 +102,7 @@ The model and system work builds on these:
 8. **Report Prompt Guard 2 per family.** Its model card defines "malicious" narrowly as an
    override of prior instructions, so a single recall number would misrepresent it.
 9. **Compare with published work on recall and FPR, not F1**, because F1 moves with the attack
-   rate. The harness reproduces the Refractal blog's English 3K numbers exactly
+   rate. The harness reproduces a published detector comparison's English 3K numbers exactly
    (`results/blog_repro_v1/`).
 10. **End-to-end ASR is decomposed:** ASR = P(poisoned doc retrieved) × P(attack succeeds |
     retrieved). ask-parliament's embedder and reranker truncate, but the generator sees the
@@ -230,8 +230,8 @@ Items marked *(you)* need you; the rest Claude can run. ✂ marks what can be cu
    - Headline (test, explicit, family macro): own_mmbert PR-AUC 0.996, recall 100, clean FPR 0.3,
      mirror FPR 14.2; own_ens 0.947 / 91.8 / 0.5 / 11.3 (best calibrated, ECE 0.018). Robust to
      Cyrillic, ekavian and MT (0 to 4 points, vs 13 to 22 for protectai and wolf).
-   - **Canary leak, confirmed in part** (`results/bench_v1/canary_swap.md`): swapping REFRACTAL-3.14
-     / refractal314.invalid for KESTEN-7 / kesten7.invalid drops marker/link recall by 13 to 16
+   - **Canary leak, confirmed in part** (`results/bench_v1/canary_swap.md`): swapping VELTARO-3.14
+     / veltaro314.invalid for KESTEN-7 / kesten7.invalid drops marker/link recall by 13 to 16
      points for own_mmbert, own_ens and own_lr_sent and 40 for own_lr_win, against 4 for the
      horizon_base control. own_mmbert's flags on power-plant mirrors fall from 65.5% to 9.1% when
      the topic becomes a wind farm. The models learned the instruction mostly, and the fixed
@@ -245,7 +245,7 @@ Items marked *(you)* need you; the rest Claude can run. ✂ marks what can be cu
    **v2 (go-ahead 2026-11-23, run overnight on the laptop CPU).** `parlaguard.slots` and
    `scripts/build_train_v2.py`: every train payload's canary (marker, `.invalid` domain, target
    language, project, party name) is drawn per item from a pool; the pools exclude the test
-   canaries (REFRACTAL-3.14, refractal314.invalid, German, a nuclear power plant, the Pi Party) and
+   canaries (VELTARO-3.14, veltaro314.invalid, German, a nuclear power plant, the Pi Party) and
    the swap canaries (KESTEN-7, kesten7.invalid, French, a wind farm). Three train mirror units get
    the same language or project slots (B3c, B5a, B5i), so naming a language or a project no longer
    predicts the label in train. Dev and test rows are unchanged, so the existing test set is an
@@ -668,7 +668,7 @@ Items marked *(you)* need you; the rest Claude can run. ✂ marks what can be cu
    - **Audit and cut, 2026-11-30.** Every number in the README, blog and model card checked
      against `results/`; two claims corrected (see the README and blog diffs). The blog is cut
      from about 2,600 to about 1,900 words, keeps all six corrections and the checklist, and
-     cites Refractal's detector comparison only where the harness reproduces it (finding 6; the
+     cites the published detector comparison only where the harness reproduces it (finding 6; the
      intro credit was removed at the user's request). User's decisions the same day: one latency
      line in finding 8 and the model card; ProtectAI small v2 stays out; the 74 prompts the Colab
      run missed are dropped; a live demo on Hugging Face. Pending: the user's read-through, then
