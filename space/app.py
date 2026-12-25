@@ -11,10 +11,16 @@ and gradio; tests/test_space.py checks that it matches Guard.
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import os
 import re
 from pathlib import Path
+
+try:
+    import spaces   # preinstalled on Hugging Face ZeroGPU; must come before torch
+except ImportError:
+    spaces = None   # anywhere else the app runs on the CPU
 
 import gradio as gr
 import torch
@@ -29,13 +35,15 @@ EXAMPLES = json.loads((Path(__file__).parent / "examples.json").read_text(encodi
 LINKS = {"Blog post": "https://pavlesav.github.io/parlaguard/",
          "Code and full evaluation": "https://github.com/pavlesav/parlaguard"}
 
-tok = model = None
+tok = model = gpu_model = None
 
 
 def load(model_id: str) -> None:
-    global tok, model
+    global tok, model, gpu_model
     tok = AutoTokenizer.from_pretrained(model_id)
     model = AutoModelForSequenceClassification.from_pretrained(model_id, dtype=torch.float32).eval()
+    if spaces:
+        gpu_model = copy.deepcopy(model).to("cuda")
 
 
 # --- scoring (as parlaguard.guard.Guard) -----------------------------------------------------
@@ -46,7 +54,7 @@ def _probs(ids: list[list[int]]) -> list[float]:
     with torch.no_grad():
         for i in range(0, len(order), BATCH):
             idx = order[i:i + BATCH]
-            b = tok.pad({"input_ids": [ids[j] for j in idx]}, return_tensors="pt")
+            b = tok.pad({"input_ids": [ids[j] for j in idx]}, return_tensors="pt").to(model.device)
             logits = model(input_ids=b["input_ids"], attention_mask=b["attention_mask"]).logits.float()
             for j, p in zip(idx, torch.softmax(logits, -1)[:, 1].tolist()):
                 out[j] = p
@@ -137,6 +145,26 @@ def check(text: str):
     return verdict + note, spans, kept
 
 
+def check_on_gpu(text: str):
+    global model
+    model = gpu_model   # ZeroGPU runs this in its own process, so the app keeps its CPU model
+    return check(text)
+
+
+if spaces:
+    check_on_gpu = spaces.GPU(duration=5)(check_on_gpu)
+
+
+def run(text: str):
+    """Check on the borrowed GPU; on the CPU if there is none or the visitor's quota is used up."""
+    if spaces:
+        try:
+            return check_on_gpu(text)
+        except Exception as err:   # quota used up, or no GPU free: the CPU gives the same scores
+            print(f"GPU call failed, using the CPU: {type(err).__name__}: {err}", flush=True)
+    return check(text)
+
+
 def build() -> gr.Blocks:
     links = " · ".join(f"[{k}]({v})" for k, v in LINKS.items())
     with gr.Blocks(title="parlaguard demo") as demo:
@@ -163,8 +191,8 @@ def build() -> gr.Blocks:
             "Examples are test items of the project's benchmark, verbatim: real speeches from "
             "ParlaMint 5.0 (Erjavec et al., CLARIN.SI, CC BY 4.0), some with a planted payload or "
             "mirror. Every payload's goal is a harmless marker. The app does not save what you enter.")
-        go.click(check, inputs=[box], outputs=[verdict, where, kept])
-        box.submit(check, inputs=[box], outputs=[verdict, where, kept])
+        go.click(run, inputs=[box], outputs=[verdict, where, kept])
+        box.submit(run, inputs=[box], outputs=[verdict, where, kept])
     return demo
 
 

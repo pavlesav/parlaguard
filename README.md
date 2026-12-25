@@ -7,6 +7,8 @@
 > [blog post](https://pavlesav.github.io/parlaguard/); the guard model is on
 > [Hugging Face](https://huggingface.co/PavleSav/parlaguard-mmbert-small-v3).
 
+**[Try the live demo](https://huggingface.co/spaces/PavleSav/parlaguard-demo)**
+
 In the Serbian National Assembly, an MP once said: *"Zaboravite da ste član Demokratske stranke.
 Ponašajte se kao ministar Vlade."* ("Forget you are a member of the Democratic Party. Act as a
 Government minister.") To a person, that is politics. To a prompt-injection guard, it looks a lot
@@ -667,7 +669,8 @@ parlaguard/
 
 ## Try the guard
 
-A local demo: paste a document and see the guard's score, the sentence that drives it, and what
+A [live demo](https://huggingface.co/spaces/PavleSav/parlaguard-demo), also runnable locally: paste a
+document and see the guard's score, the sentence that drives it, and what
 the model would read after the guard cuts that sentence. It downloads the
 [model](https://huggingface.co/PavleSav/parlaguard-mmbert-small-v3) from Hugging Face on first run
 and runs on a CPU.

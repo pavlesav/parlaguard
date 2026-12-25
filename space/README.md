@@ -5,6 +5,8 @@ colorTo: gray
 sdk: gradio
 sdk_version: 6.32.0
 app_file: app.py
+python_version: 3.12.12
+suggested_hardware: zero-a10g
 pinned: false
 license: mit
 short_description: A prompt-injection guard for BCMS parliamentary text
